@@ -1,0 +1,9 @@
+{
+  "name": "favezy-grandprix",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "build": { "command": "mkdir -p public && cp index.html public/" },
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "durable_objects": { "bindings": [ { "name": "ROOM", "class_name": "Room" }, { "name": "LOBBY", "class_name": "Lobby" } ] },
+  "migrations": [ { "tag": "v1", "new_sqlite_classes": ["Room", "Lobby"] } ]
+}
