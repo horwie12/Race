@@ -638,7 +638,12 @@ function size(){const vw=innerWidth,vh=innerHeight,rot=vh>vw;
  const w=rot?vh:vw,h=rot?vw:vh;app.classList.toggle('wide',w>=560);ren.setSize(w,h);cam.aspect=w/h;cam.fov=58;cam.updateProjectionMatrix()}
 addEventListener('resize',size);size();
 let last=0,spin=.6,time=0;
-function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);last=t;
+// speed meter: add ?fps=1 to the link
+const meter=(()=>{try{if(!/[?&]fps=1/.test(location.search))return null}catch(e){return null}
+ const el=document.createElement('div');el.style.cssText='position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:9;background:#000c;color:#0f0;padding:4px 10px;border-radius:6px;font:700 13px monospace;pointer-events:none;white-space:nowrap';app.append(el);
+ let prev=0,n=0,sum=0,worst=0;return t=>{const d=prev?t-prev:0;prev=t;if(!d||d>1000)return;n++;sum+=d;worst=Math.max(worst,d);
+  if(sum>=1000){el.textContent=`${mode} · ${Math.round(n*1000/sum)} fps · slowest ${Math.round(1000/worst)} · ${ren.info.render.calls} draws · ${Math.round(ren.info.render.triangles/1000)}k tris`;n=sum=worst=0}}})();
+function loop(t){requestAnimationFrame(loop);if(meter)meter(t);const dt=Math.min(.05,(t-last)/1000||0);last=t;
  if(engGain)engGain.gain.value=mode=='race'?.035:0;
  if(mode=='menu'){{const side=app.classList.contains('wide');cam.setViewOffset(1000*cam.aspect,1000,side?270*cam.aspect:0,side?0:230,1000*cam.aspect,1000)}spin+=dt*.35;time+=dt;U.uX.value=1e6;preview.anim.pose(time*2);for(const[w,r]of preview.anim.wheels)w.rotation.z-=dt*2/r;
   const tall=cam.aspect<1,d=tall?6.2:6;cam.position.set(Math.sin(spin)*d,2.1,Math.cos(spin)*d);cam.lookAt(0,tall?-.35:.2,0);ren.render(scene,cam);return}
