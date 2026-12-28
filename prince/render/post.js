@@ -22,12 +22,19 @@ const finalM=pass(`varying vec2 vUv;uniform sampler2D tex,b1,b2,b3;uniform vec3 
  float h21(vec2 p){return fract(sin(dot(p,vec2(27.6,57.1)))*43758.5);}
  // drops running on the camera lens
  vec2 drops(vec2 uv,out float shine){vec2 g=uv*vec2(aspect,1.)*7.;g.y+=time*.35;vec2 c=floor(g),f=fract(g)-.5;float h=h21(c);shine=0.;
-  if(h<.86)return vec2(0.);f-=(vec2(h21(c+1.7),h21(c+9.2))-.5)*.5;f.y*=.8;float d=length(f),r=.08+.1*h21(c+4.4),m=smoothstep(r,r*.55,d);
+  if(h<.86){
+   // thin trails left by drops that already ran past
+   float col=floor(g.x*1.6),k=h21(vec2(col,3.));if(k<.8)return vec2(0.);
+   float x=fract(g.x*1.6)-.5+sin(uv.y*23.+k*40.)*.06,run=fract(uv.y*.7+time*(.12+k*.1)+k*9.);
+   float m=smoothstep(.07,0.,abs(x))*smoothstep(.55,0.,run);shine=m*.22;return vec2(-x*m*.02,0.);}f-=(vec2(h21(c+1.7),h21(c+9.2))-.5)*.5;f.y*=.8;float d=length(f),r=.08+.1*h21(c+4.4),m=smoothstep(r,r*.55,d);
   shine=m*smoothstep(r*.55,0.,length(f-vec2(-r*.3,r*.3)));return -f*m*.09;}
  vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
  void main(){float shine=0.;vec2 uv=vUv;if(rain>0.)uv+=drops(vUv,shine);
-  vec2 off=(uv-.5)*(.0016+speed*.006);
+  vec2 off=(uv-.5)*(speed*.0032);
   vec3 c=vec3(texture2D(tex,uv-off).r,texture2D(tex,uv).g,texture2D(tex,uv+off).b);
+  // motion blur toward the edges of the screen, only while rushing
+  if(speed>.05){vec2 ray=(uv-vec2(.5,.56))*speed*.008;float edge=smoothstep(.24,.62,length(uv-vec2(.5,.45)));
+   vec3 s=(texture2D(tex,uv-ray).rgb+texture2D(tex,uv-ray*2.).rgb+texture2D(tex,uv-ray*3.).rgb)/3.;c=mix(c,s,edge*.6);}
   c+=(texture2D(b1,uv).rgb*.5+texture2D(b2,uv).rgb*.55+texture2D(b3,uv).rgb*.65)*.62;
   c=aces(c*expo*.72);
   float l=dot(c,vec3(.299,.587,.114));c*=mix(lo,hi,smoothstep(.12,.75,l));

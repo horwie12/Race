@@ -2,7 +2,7 @@
 // ---------- simulation
 function drive(r,dt){
  let steer=0,boost=false,brake=false;
- if(r===me){steer=((keys.R||keys.ArrowRight||keys.KeyD)?1:0)-((keys.L||keys.ArrowLeft||keys.KeyA)?1:0);boost=!!r.turbo;brake=keys.K||keys.ArrowDown||keys.KeyS;if(brake)r.turbo=boost=false}
+ if(r===me){steer=((keys.R||keys.ArrowRight||keys.KeyD)?1:0)-((keys.L||keys.ArrowLeft||keys.KeyA)?1:0);if(!steer&&TILT.on)steer=TILT.value;boost=!!r.turbo;brake=keys.K||keys.ArrowDown||keys.KeyS;if(brake)r.turbo=boost=false}
  else{ r.think-=dt;
   if(r.think<=0){r.think=[.45,.25,.13][level];
    const blocked=z=>cars.some(c=>c.g.position.x-r.x>-3&&c.g.position.x-r.x<(c.dir<0?55:28)&&Math.abs(c.z-z)<1.9);
@@ -48,7 +48,7 @@ function drive(r,dt){
 function glance(r,c,dt){if(r.fall>0||r.kind)return;
  const side=Math.sign(r.z-c.z)||(c.z>3.5?-1:1),edge=c.z+side*(c.W/2+.36);
  r.z+=Math.max(-14*dt,Math.min(14*dt,edge-r.z));r.vz=side*2.5;
- if(!(r.bumped>clock)){r.v=Math.max(Math.abs(c.v),r.v*.82);if(r===me){shake=.18;beep(120,.12,'square',60)}}
+ if(!(r.bumped>clock)){r.v=Math.max(Math.abs(c.v),r.v*.82);if(r===me){shake=.18;SFX.bump()}}
  r.bumped=clock+.5}
 function spawnCar(){const dir=Math.random()<.5?1:-1,x=me.x+(cars.length<6&&clock<1?rnd(50,220):rnd(190,260));
  if(cars.some(c=>Math.abs(c.g.position.x-x)<[34,26,21][level]))return;
@@ -72,7 +72,7 @@ function step(dt){
      // going your way: you glance off and keep riding
      if(c.dir>0){glance(r,c,dt);continue}
      if(r.fall<=0&&r.inv<=0&&!r.kind){const hit=knock(r,'car');if(!hit&&r.inv<=0)r.inv=1}}
-   else if(r===me&&Math.abs(dx)<2&&dz<c.W/2+1.3&&!c.missed.has(r)&&r.fall<=0){c.missed.add(r);r.nitro=Math.min(100,r.nitro+(r.i==8?22:11));r.ult=Math.min(100,r.ult+4);say('Near miss +boost','#ffc21a',.6)}}
+   else if(r===me&&Math.abs(dx)<2&&dz<c.W/2+1.3&&!c.missed.has(r)&&r.fall<=0){c.missed.add(r);r.nitro=Math.min(100,r.nitro+(r.i==8?22:11));r.ult=Math.min(100,r.ult+4);SFX.whoosh();say('Near miss +boost','#ffc21a',.6)}}
   for(const p of picks){if(p.off>0)continue;if(Math.abs(p.x-r.x)<1.6+r.v*dt&&Math.abs(p.z-r.z)<(r.i==6?2.4:1.3)&&r.fall<=0){
     if(p.type=='boost')r.nitro=Math.min(100,r.nitro+(r.i==11?60:40));else r.sh=Math.min(3,r.sh+1);
     p.off=3;if(r===me){beep(p.type=='boost'?700:520,.18,'sine',1400);say(p.type=='boost'?'Booster eaten':'Shield collected',p.type=='boost'?'#ffc21a':'#38c8ff',.7)}}}}
