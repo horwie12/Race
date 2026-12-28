@@ -6,7 +6,7 @@ function startRace(info){
  const wet=isWet(tr);makeGround(tr,wet);
  adN=trk;const protos=[];for(let v=0;v<6;v++)protos.push(segment(tr,v));
  segs=[];for(let i=0;i<NSEG;i++){const s=protos[i%6].clone();s.position.x=(i-1)*SEG;s.userData.n=i-1;scene.add(s);segs.push(s)}
- farG=new T.Group();for(let i=0;i<22;i++){const z=-260+i*25+rnd(-8,8),h=tr.cap?rnd(45,95):rnd(14,45),x=rnd(270,330),m=new T.MeshBasicMaterial({color:col(tr.far),fog:false});
+ farG=new T.Group();if(tr.lush)rollingHills(farG);else for(let i=0;i<22;i++){const z=-260+i*25+rnd(-8,8),h=tr.cap?rnd(45,95):rnd(14,45),x=rnd(270,330),m=new T.MeshBasicMaterial({color:col(tr.far),fog:false});
    if(tr.id=='city'||tr.id=='highway')add(farG,new T.BoxGeometry(12,h*1.3,16),m,V(x,h*.5,z));else mountain(farG,x,z,h,tr.far,tr.cap,tr.id=='desert'?9:22)}
  scene.add(farG);setRain(wet);
  U.uSnow.value=tr.snow?1:0;setParticles(tr);

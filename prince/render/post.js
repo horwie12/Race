@@ -6,7 +6,7 @@ const LOOK={
  snow:    {lo:[.93,1.0,1.1], hi:[1.0,1.01,1.03],sat:.94, con:1.05,exp:.8,  mist:.012},
  highway: {lo:[.94,.96,1.12],hi:[1.1,1.0,.9],   sat:1.12,con:1.1, exp:1.22,mist:.007},
  city:    {lo:[.92,.94,1.18],hi:[1.1,.97,.98],  sat:1.18,con:1.12,exp:1.3, mist:.01},
- woods:   {lo:[.93,1.05,1.0],hi:[1.04,1.03,.92],sat:1.06,con:1.08,exp:1.0, mist:.016},
+ woods:   {lo:[1.0,1.02,1.06],hi:[1.06,1.02,.93],sat:1.02,con:.97,exp:.98,mist:.006},
  desert:  {lo:[1.04,.96,.96],hi:[1.08,1.01,.88],sat:1.1, con:1.08,exp:.95, mist:.005}};
 const quadCam=new T.OrthographicCamera(-1,1,1,-1,0,1),quadScene=new T.Scene();
 const quad=new T.Mesh(new T.PlaneGeometry(2,2),null);quad.frustumCulled=false;quadScene.add(quad);

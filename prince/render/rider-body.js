@@ -6,7 +6,8 @@ function makeRider(d){
  // ---- rider
  const k=d.bulk||1,baggy=has('baggy')||has('agbada')?1.25:1;
  const metalSuit=has('metal');
- const top=metalSuit?metal(d.top,.38):cloth(d.top),pant=metalSuit?metal(d.pant,.45):cloth(d.pant),skin=mat(d.skin,{roughness:.55,envMapIntensity:.4}),glove=has('tape')?cloth('#eee8dc'):mat('#1b1715',{roughness:.55}),boot=mat(has('metal')?'#32353c':'#1f1a18',{roughness:.5,metalness:has('metal')?.8:.1});
+ const summer=!metalSuit&&!!TRACKS[trk].lush;
+ const top=metalSuit?metal(d.top,.38):cloth(summer?d.c:d.top),pant=metalSuit?metal(d.pant,.45):cloth(summer?'#3d5a80':d.pant),skin=mat(d.skin,{roughness:.55,envMapIntensity:.4}),glove=has('tape')?cloth('#eee8dc'):mat('#1b1715',{roughness:.55}),boot=mat(has('metal')?'#32353c':summer?'#e8e6e0':'#1f1a18',{roughness:.5,metalness:has('metal')?.8:.1});
  const hip=V(S.x+.02,S.y+.1);
  let sh,best=9;for(let a=-.1;a<1.25;a+=.03){const p=V(hip.x+Math.sin(a)*.55,hip.y+Math.cos(a)*.55),e=Math.abs(p.distanceTo(H)-.6)+Math.abs(a-.45)*.04;if(e<best){best=e;sh=p}}
  const ik=(a,b,l1,l2,key,z)=>{const dx=b.x-a.x,dy=b.y-a.y,L=Math.min(Math.hypot(dx,dy),l1+l2-.001),base=Math.atan2(dy,dx),al=Math.acos(Math.max(-1,Math.min(1,(l1*l1+L*L-l2*l2)/(2*l1*L))));
@@ -27,11 +28,11 @@ function makeRider(d){
   const sp=V(sh.x,sh.y-.04,shz),hand=V(H.x-.02,H.y+.01,s*.27),elbow=ik(sp,hand,.33,.33,p=>-p.y,s*.33*k);
   ball(man,sp,.085*k*baggy,top);
   const upper=rod(man,sp,elbow,.078*k*baggy,top,.058*k*baggy),joint=ball(man,elbow,.058*k*baggy,top);
-  const fore=rod(man,elbow,hand,.058*k*baggy,has('tape')||d.hs=="braids"&&!d.gold?skin:top,.038*k);
+  const fore=rod(man,elbow,hand,.058*k*baggy,summer||has('tape')||d.hs=="braids"&&!d.gold?skin:top,.038*k);
   const fist=new T.Group();fist.position.copy(hand);man.add(fist);ball(fist,V(0,0),.058,glove,[1.2,.85,1]);for(let i=-1;i<2;i++)add(fist,torusG(.033,.013,8,16),glove,V(0,0,i*.028));
   arms.push({s,sp,hand,elbow,upper,joint,fore,fist});
   if(has('shoulders')){const m=metal(d.gold?'#d9a63c':has('metal')?'#6d7480':'#7a1420',.35);for(let i=0;i<3;i++)ball(man,sp.clone().add(V(0,.05-i*.055,s*(.03+i*.025))),.115-i*.012,m,[1.1,.38,1])}
-  const L={s,z,thigh:rod(man,hip,sh,.092*k*baggy,pant,.066*k*baggy),shin:rod(man,hip,sh,.066*k,pant,.045*k),knee:ball(man,hip,(has('pads')?.082:.064)*k,has('pads')?black:pant),boot:ball(man,hip,.07,boot,[1.9,.95,1.05]),cuff:ball(man,hip,.056,boot,[1,1.5,1])};legs.push(L);
+  const L={s,z,thigh:rod(man,hip,sh,.092*k*baggy,pant,.066*k*baggy),shin:rod(man,hip,sh,.066*k,summer?skin:pant,.045*k),knee:ball(man,hip,(has('pads')?.082:.064)*k,has('pads')?black:pant),boot:ball(man,hip,.07,boot,[1.9,.95,1.05]),cuff:ball(man,hip,.056,boot,[1,1.5,1])};legs.push(L);
  }
  // strike: {side, kick, k} with k from 0 to 1
  function pose(strike){

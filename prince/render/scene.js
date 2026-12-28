@@ -5,14 +5,15 @@ function baseScene(tr,wet){
  const sky=wet?tr.sky.map((c,i)=>mixHex(c,i?'#5d6478':'#141a2b',.4)):tr.sky;
  scene.background=canvas(4,256,(x)=>{const gr=x.createLinearGradient(0,0,0,256);gr.addColorStop(0,sky[0]);gr.addColorStop(.6,sky[1]);x.fillStyle=gr;x.fillRect(0,0,4,256)});
  U.uSnow.value=0;
- scene.fog=new T.Fog(col(sky[1]),120,340);
+ scene.fog=new T.Fog(col(sky[1]),tr.lush?160:120,tr.lush?430:340);
  U.uMist.value=LOOK[tr.id].mist*(wet?1.25:1);
- U.uSunDir.value.set(.9,tr.id=='highway'||tr.id=='city'?.14:.3,.34).normalize();U.uSunCol.value.copy(col(wet?'#9aa6c0':tr.sun));
+ if(tr.lush)U.uMist.value*=.25;
+ U.uSunDir.value.set(.9,tr.id=='highway'||tr.id=='city'?.14:tr.lush?.5:.3,.34).normalize();U.uSunCol.value.copy(col(wet?'#9aa6c0':tr.sun));
  addSky(tr,wet,sky[0],sky[1]);
- scene.add(new T.HemisphereLight(col(sky[0]).lerp(col('#ffffff'),.6),col(tr.ground),GFX.on?.34:.75));
+ scene.add(new T.HemisphereLight(col(sky[0]).lerp(col('#ffffff'),.6),col(tr.ground),GFX.on?(tr.lush?.45:.34):.75));
  // light bouncing back up off the ground
  const bounce=new T.DirectionalLight(col(tr.ground),wet?.12:.3);bounce.position.set(2,-6,-3);scene.add(bounce);
- sun=new T.DirectionalLight(col(tr.sun),wet?.95:1.8);sun.castShadow=true;sun.shadow.mapSize.set(GFX.tier==2?2048:1024,GFX.tier==2?2048:1024);sun.shadow.bias=-.0005;sun.shadow.normalBias=.03;
+ sun=new T.DirectionalLight(col(tr.sun),wet?.95:tr.lush?2.0:1.8);sun.castShadow=true;sun.shadow.mapSize.set(GFX.tier==2?2048:1024,GFX.tier==2?2048:1024);sun.shadow.bias=-.0005;sun.shadow.normalBias=.03;
  Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,far:80});scene.add(sun,sun.target)}
 function menuScene(){
  mode='menu';const tr=TRACKS[trk],wet=isWet(tr);baseScene({...tr,sky:tr.sky.map(c=>mixHex(c,'#070a14',.55))},wet);U.uSnow.value=0;U.uC.value=U.uH.value=0;U.uMist.value*=.5;
