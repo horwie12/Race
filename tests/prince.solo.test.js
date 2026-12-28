@@ -1,7 +1,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const dir=path.join(__dirname,'../prince');
 // every script of the page, in order, run one by one as a browser would
-const files=[...fs.readFileSync(path.join(dir,'index.html'),'utf8').matchAll(/<script src="(?!https)([^"]+)"/g)].map(m=>m[1]);
+const files=[...fs.readFileSync(path.join(dir,'index.html'),'utf8').matchAll(/<script src="(?!https)([^"?]+)/g)].map(m=>m[1]);
 class V3{constructor(x=0,y=0,z=0){this.x=x;this.y=y;this.z=z}set(x,y,z){this.x=x;this.y=y;this.z=z;return this}setScalar(k){return this.set(k,k,k)}copy(v){return this.set(v.x,v.y,v.z)}clone(){return new V3(this.x,this.y,this.z)}add(v){return this.set(this.x+v.x,this.y+v.y,this.z+v.z)}sub(v){return this.set(this.x-v.x,this.y-v.y,this.z-v.z)}multiplyScalar(k){return this.set(this.x*k,this.y*k,this.z*k)}addScaledVector(v,k){return this.add(v.clone().multiplyScalar(k))}length(){return Math.hypot(this.x,this.y,this.z)}normalize(){return this.multiplyScalar(1/(this.length()||1))}distanceTo(v){return this.clone().sub(v).length()}lerp(v,t){return this.add(v.clone().sub(this).multiplyScalar(t))}}
 const any=()=>{const st={};return new Proxy(function(){},{get(_,k){if(k===Symbol.toPrimitive)return()=>1;if(k===Symbol.iterator)return function*(){};if(!(k in st))st[k]=any();return st[k]},set(_,k,v){st[k]=v;return true},apply:()=>any(),construct:()=>any()})};
 class Attr{constructor(a,s){this.array=a;this.itemSize=s;this.count=a.length/s}getX(i){return this.array[i*this.itemSize]}getY(i){return this.array[i*this.itemSize+1]}setY(i,v){this.array[i*this.itemSize+1]=v}setXY(i,x,y){this.array[i*this.itemSize]=x;this.array[i*this.itemSize+1]=y}setXYZ(i,x,y,z){this.array.set([x,y,z],i*this.itemSize)}}

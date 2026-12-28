@@ -3,8 +3,22 @@
 function canvas(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;return t}
 const flat=(tex,o={})=>new T.MeshBasicMaterial({map:tex,...o});
 const signCache={};
-function sign(text,bg,fg,sub){const k=text+bg+sub;return signCache[k]||(signCache[k]=flat(canvas(512,192,(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.strokeStyle=fg;g.lineWidth=10;g.strokeRect(10,10,w-20,h-20);
- g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';let s=92;do{g.font='italic 900 '+s+'px Impact,Arial Black,sans-serif';s-=4}while(g.measureText(text).width>w-60&&s>30);g.fillText(text,w/2,sub?h*.42:h/2);
- if(sub){g.font='700 30px Arial,sans-serif';g.fillText(sub,w/2,h*.77)}}),{side:T.DoubleSide}))}
-const ADS=[()=>sign('FAVEZY','#ffc21a','#140e00','PRINCE OF THE ROAD'),()=>sign('$NATIVECTO','#08121f','#36e8b0','RIDE THE FUTURE'),()=>sign('FAVEZY','#0b0b10','#ffc21a','GRAND PRIX'),()=>sign('$NATIVECTO','#36e8b0','#04140f','JOIN THE CTO')];
-let adN=0;const ad=()=>ADS[adN++%ADS.length]();
+// text on the back of a board reads the right way round, not mirrored
+function readable(m){m.onBeforeCompile=function(s){T.Material.prototype.onBeforeCompile.call(this,s);
+ s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','vec2 suv=gl_FrontFacing?vUv:vec2(1.-vUv.x,vUv.y);vec4 texelColor=mapTexelToLinear(texture2D(map,suv));diffuseColor*=texelColor;')};return m}
+const STYLES=[['#ffc21a','#140e00','#7a4b00','PRINCE OF THE ROAD'],['#08121f','#36e8b0','#ffffff','RIDE THE FUTURE'],['#0b0b10','#ffc21a','#ffffff','GRAND PRIX'],['#36e8b0','#04140f','#0d4a39','JOIN THE CTO']];
+// every billboard carries both names. kind: 'board', 'banner' (long and low) or 'tall'
+function sign(style,kind='board',foot){const k=style+kind+(foot||'');if(signCache[k])return signCache[k];
+ const[bg,main,second,motto]=STYLES[style%4],[W,H]={board:[512,208],banner:[1024,144],tall:[256,448]}[kind];
+ return signCache[k]=readable(flat(canvas(W,H,(g,w,h)=>{
+  const shade=g.createLinearGradient(0,0,0,h);shade.addColorStop(0,'rgba(255,255,255,.16)');shade.addColorStop(.5,'rgba(255,255,255,0)');shade.addColorStop(1,'rgba(0,0,0,.28)');
+  g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=shade;g.fillRect(0,0,w,h);g.strokeStyle=main;g.lineWidth=8;g.strokeRect(9,9,w-18,h-18);
+  g.textAlign='center';g.textBaseline='middle';
+  const write=(t,x,y,size,max,c)=>{g.fillStyle=c;do{g.font='italic 900 '+size+'px Impact,Arial Black,sans-serif';size-=3}while(g.measureText(t).width>max&&size>18);g.fillText(t,x,y)};
+  if(kind==='banner'){write('FAVEZY',w*.25,h/2,96,w*.44,main);write('$NATIVECTO',w*.73,h/2,96,w*.46,second);g.fillStyle=main;g.fillRect(w*.475,h*.26,7,h*.48)}
+  else{const tall=kind==='tall';write('FAVEZY',w/2,h*(tall?.2:.28),100,w-46,main);
+   g.fillStyle=main;g.fillRect(w*.2,h*(tall?.34:.49),w*.6,5);
+   write('$NATIVECTO',w/2,h*(tall?.5:.68),92,w-46,second);
+   g.fillStyle=second;g.font='700 '+(tall?22:24)+'px Arial,sans-serif';g.fillText(foot||motto,w/2,h*(tall?.78:.88),w-40)}}),{side:T.DoubleSide}))}
+const ADS=STYLES.map((_,i)=>kind=>sign(i,kind));
+let adN=0;const ad=kind=>ADS[adN++%ADS.length](kind);
