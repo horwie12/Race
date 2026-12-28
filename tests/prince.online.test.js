@@ -2,7 +2,7 @@ const fs=require('fs'),vm=require('vm');
 const mock=fs.readFileSync(__dirname+'/prince.solo.test.js','utf8');
 const stubs=mock.slice(mock.indexOf('class V3'),mock.indexOf('const els={}'));
 const dir=__dirname+'/../prince';
-const files=[...fs.readFileSync(dir+'/index.html','utf8').matchAll(/<script src="(?!https)([^"]+)"/g)].map(m=>m[1]);
+const files=[...fs.readFileSync(dir+'/index.html','utf8').matchAll(/<script src="(?!https)([^"?]+)/g)].map(m=>m[1]);
 let now=0,timers=[],queue=[],tid=0;
 const later=(f,ms)=>{const id=++tid;timers.push({id,at:now+ms,f});return id},cancel=id=>{timers=timers.filter(t=>t.id!==id)};
 // ---- server
