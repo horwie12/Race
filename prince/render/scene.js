@@ -2,16 +2,20 @@
 function clear(){REF.hide.length=0;REF.wet.value=0;REF.on.value=0;if(!scene)return;const keep=new Set();carProtos.forEach(c=>c.traverse(o=>o.geometry&&keep.add(o.geometry)));scene.traverse(o=>{if(o.geometry&&!keep.has(o.geometry))o.geometry.dispose()});scene.background&&scene.background.dispose&&scene.background.dispose()}
 function baseScene(tr,wet){
  clear();scene=new T.Scene();
- const sky=wet?tr.sky.map((c,i)=>mixHex(c,i?'#5d6478':'#141a2b',.62)):tr.sky;
+ const sky=wet?tr.sky.map((c,i)=>mixHex(c,i?'#5d6478':'#141a2b',.4)):tr.sky;
  scene.background=canvas(4,256,(x)=>{const gr=x.createLinearGradient(0,0,0,256);gr.addColorStop(0,sky[0]);gr.addColorStop(.6,sky[1]);x.fillStyle=gr;x.fillRect(0,0,4,256)});
+ U.uSnow.value=0;
  scene.fog=new T.Fog(col(sky[1]),120,340);
  U.uMist.value=LOOK[tr.id].mist*(wet?1.25:1);
- U.uSunDir.value.set(.93,.2,.3).normalize();U.uSunCol.value.copy(col(wet?'#9aa6c0':tr.sun));
- scene.add(new T.HemisphereLight(0xcfe0ff,0x4a3a2a,wet?.62:.75));
+ U.uSunDir.value.set(.9,tr.id=='highway'||tr.id=='city'?.14:.3,.34).normalize();U.uSunCol.value.copy(col(wet?'#9aa6c0':tr.sun));
+ addSky(tr,wet,sky[0],sky[1]);
+ scene.add(new T.HemisphereLight(col(sky[0]).lerp(col('#ffffff'),.6),col(tr.ground),GFX.on?.34:.75));
+ // light bouncing back up off the ground
+ const bounce=new T.DirectionalLight(col(tr.ground),wet?.12:.3);bounce.position.set(2,-6,-3);scene.add(bounce);
  sun=new T.DirectionalLight(col(tr.sun),wet?.95:1.8);sun.castShadow=true;sun.shadow.mapSize.set(GFX.tier==2?2048:1024,GFX.tier==2?2048:1024);sun.shadow.bias=-.0005;sun.shadow.normalBias=.03;
  Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,far:80});scene.add(sun,sun.target)}
 function menuScene(){
- mode='menu';const tr=TRACKS[trk],wet=isWet(tr);baseScene({...tr,sky:tr.sky.map(c=>mixHex(c,'#070a14',.55))},wet);U.uC.value=U.uH.value=0;U.uMist.value*=.5;
+ mode='menu';const tr=TRACKS[trk],wet=isWet(tr);baseScene({...tr,sky:tr.sky.map(c=>mixHex(c,'#070a14',.55))},wet);U.uSnow.value=0;U.uC.value=U.uH.value=0;U.uMist.value*=.5;
  const d=D[sel];preview=buildRacer(d);scene.add(preview.root);
  // polished showroom floor that mirrors the motorcycle
  const floorM=reflective(new T.MeshStandardMaterial({color:col('#161b28'),metalness:.5,roughness:.16,envMap}),.8);
@@ -19,4 +23,4 @@ function menuScene(){
  REF.wet.value=1;REF.hide.push(floor);
  add(scene,new T.TorusGeometry(2,.03,8,96),glowM(d.c),V(0,.02),[1.5708,0,0]);
  for(let i=0;i<4;i++){const a=i*1.57+.8;add(scene,new T.PlaneGeometry(3,1.15),ADS[i](),V(Math.cos(a)*6,2.4,Math.sin(a)*6),[0,-a-1.5708,0])}
- sun.position.set(3,6,4);setRain(wet)}
+ contact(scene,2.6,1.1);sun.position.set(3,6,4);setRain(wet);useEnv(envMap)}

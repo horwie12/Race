@@ -19,7 +19,7 @@ function reflective(m,strength){
     vec3 refl=texture2D(uRef,uv).rgb*.4;
     float spread=(.002+roughnessFactor*.012);
     refl+=(texture2D(uRef,uv+vec2(spread,spread*2.5)).rgb+texture2D(uRef,uv+vec2(-spread,spread*2.5)).rgb+texture2D(uRef,uv+vec2(0.,-spread*3.)).rgb)*.2;
-    float fres=.12+.88*pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.);
+    float fres=.3+.7*pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.);
     gl_FragColor.rgb+=refl*fres*min(uWet,1.)*(.22+smoothness*.95)*smoothstep(90.,35.,away);
    }
    #include <tonemapping_fragment>`)};

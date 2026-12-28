@@ -14,7 +14,7 @@ function follow(r,dt){r.age+=dt;r.swing=Math.max(0,r.swing-dt);r.shT=Math.max(0,
 function receive(m){
  if(m.t==='s'){for(const a of m.r){const r=racers[a[0]];if(!r||r.mine)continue;
    r.tx=a[1];r.tz=a[2];r.v=r.tv=a[3];r.vz=a[4];r.fall=a[5];r.fallMax=a[6]||1;r.shT=a[7];r.kind=a[8];r.swing=a[9];r.wind=a[10];r.done=a[11];r.side=a[12];r.ultT=a[13];r.side2=a[14];r.age=0}}
- else if(m.t==='hit'){const r=racers[m.to],by=racers[m.from];if(r&&by&&r.mine)knock(r,by)}
+ else if(m.t==='hit'){const r=racers[m.to],by=racers[m.from];if(r&&by&&r.mine&&Math.abs(by.x-r.x)<6&&Math.abs(by.z-r.z)<3.5)knock(r,by)}
  else if(m.t==='fell'){const r=racers[m.slot],by=racers[m.by];if(r&&!r.mine){r.fall=r.fallMax=r.rec+.5;if(by===me){say('You knocked off '+r.label+'!','#36e8b0');me.ult=Math.min(100,me.ult+18);me.nitro=Math.min(100,me.nitro+20)}}}
  else if(m.t==='slow'){const r=racers[m.to];if(r&&r.mine)r.slow=m.d}
  else if(m.t==='left'){const r=racers[m.slot];if(r){r.human=false;r.mine=net.host===net.me}}

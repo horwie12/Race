@@ -2,21 +2,22 @@
 // ---------- simulation
 function drive(r,dt){
  let steer=0,boost=false,brake=false;
- if(r===me){steer=((keys.R||keys.ArrowRight||keys.KeyD)?1:0)-((keys.L||keys.ArrowLeft||keys.KeyA)?1:0);boost=keys.B||keys.ArrowUp||keys.KeyW;brake=keys.ArrowDown||keys.KeyS}
+ if(r===me){steer=((keys.R||keys.ArrowRight||keys.KeyD)?1:0)-((keys.L||keys.ArrowLeft||keys.KeyA)?1:0);boost=!!r.turbo;brake=keys.K||keys.ArrowDown||keys.KeyS;if(brake)r.turbo=boost=false}
  else{ r.think-=dt;
   if(r.think<=0){r.think=[.45,.25,.13][level];
    const blocked=z=>cars.some(c=>c.g.position.x-r.x>-3&&c.g.position.x-r.x<(c.dir<0?55:28)&&Math.abs(c.z-z)<1.9);
    const want=picks.find(p=>p.off<=0&&p.x>r.x+6&&p.x<r.x+45&&!blocked(p.z));
-   const prey=racers.find(o=>o!==r&&o.fall<=0&&near(r,o,9,5.5));
+   let prey=r.hunt>0&&r.prey&&r.prey.fall<=0?r.prey:null;
+   if(!prey&&r.atk<=0&&Math.random()<.12+level*.14){prey=racers.find(o=>o!==r&&o.fall<=0&&o.inv<=0&&near(r,o,11,8))||null;if(prey){r.prey=prey;r.hunt=2+level}}
    if(blocked(r.lane)){r.lane=LANES.filter(z=>!blocked(z)).sort((a,b)=>Math.abs(a-r.z)-Math.abs(b-r.z))[0]??r.lane}
    else if(want&&Math.random()<.6)r.lane=want.z;
-   else if(prey&&r.atk<=0&&Math.random()<.2+level*.2&&!blocked(prey.z))r.lane=prey.z+(r.z>prey.z?1.6:-1.6);
+   else if(prey&&!blocked(prey.z))r.lane=prey.z+(r.z>prey.z?1.5:-1.5);
    else if(Math.random()<.04)r.lane=LANES[Math.random()*4|0]}
   steer=Math.max(-1,Math.min(1,(r.lane-r.z)*.9));
   boost=r.nitro>25||r.boosting&&r.nitro>0;r.boosting=boost&&Math.random()>.004;
   // attacks are signalled first so a shield can answer them
   if(r.wind>0){r.wind-=dt;if(r.wind<=0)attack(r)}
-  else if(r.atk<=0&&r.fall<=0){const t=racers.find(o=>o!==r&&o.fall<=0&&o.inv<=0&&near(r,o,r.reach,2.9));
+  else if(r.atk<=0&&r.fall<=0){const t=racers.find(o=>o!==r&&o.fall<=0&&o.inv<=0&&alongside(r,o));
     let odds=[.35,.8,1.4][level];if(t===me&&(me.i==0||me.i==12))odds*=.55;
     if(t&&Math.random()<odds*dt){r.wind=[.9,.65,.5][level];if(t===me)say('⚠ '+r.label+' is attacking! Shield!','#ff9a2a',.7)}}
   if(r.shT<=0&&racers.some(o=>o!==r&&o.wind>0&&near(r,o,4,3.5))&&Math.random()<[.3,1.2,2.4][level]*dt)shield(r);
@@ -28,19 +29,20 @@ function drive(r,dt){
  if(r.i==2)r.nitro=Math.min(100,r.nitro+dt*4);
  if(r.fall>0){r.fall-=dt;if(r.fall<=0){r.fall=0;r.inv=2.2;if(r.i==10){r.burst=2;}if(r===me)say('Back in the race!','#36e8b0')}}
  boost=boost&&r.nitro>0&&r.fall<=0;if(boost)r.nitro=Math.max(0,r.nitro-dt*(r.i==1?18:27));
+ // a tapped boost runs until the tank is empty
+ if(r.turbo&&(r.nitro<=0||r.fall>0||r.done))r.turbo=false;
+ if(r===me&&r.turbo&&!r.wasTurbo)r.wheelie=.8;r.wasTurbo=r.turbo;r.wheelie=Math.max(0,(r.wheelie||0)-dt);r.hunt=Math.max(0,(r.hunt||0)-dt);
  r.burst=Math.max(0,r.burst-dt);
  let tv=r.top;
  if(r!==me){const gap=me.x-r.x;tv*=[.9,.985,1.035][net?1:level];tv+=Math.max(-[6,4,2][level],Math.min([5,8,11][level],gap*.06))}
  if(boost)tv+=14;if(r.kind)tv+=r.i==13?24:18;if(r.burst>0)tv+=10;
  if(r.i==13&&racers.some(o=>o!==r&&o.x-r.x>2&&o.x-r.x<16&&Math.abs(o.z-r.z)<2))tv+=5;
  if(r.slow>0)tv*=.62;if(brake)tv*=.55;if(r.done)tv=18;
+ // a hunting rival matches your pace to get alongside
+ if(r!==me&&r.hunt>0&&r.prey&&r.prey.fall<=0&&Math.abs(r.prey.x-r.x)<14)tv=Math.min(tv+9,Math.max(12,r.prey.v+Math.max(-9,Math.min(9,(r.prey.x-r.x)*2.2))));
  if(r.fall>0)tv=0;
  if(count>0){tv=0;r.v=0}
- r.v+=(tv-r.v)*Math.min(1,dt*(r.fall>0?3.5:tv>r.v?(boost||r.kind?2.2:.9):1.8));
- const tr=TRACKS[trk];
- if(r.fall<=0){const goal=steer*r.hand;r.vz+=(goal-r.vz)*Math.min(1,dt*(tr.snow&&r.i!=5?4.5:11));r.z+=r.vz*dt;
-   const bend=U.uC.value/(tr.curve||1);if(!r.done)r.z-=bend*tr.curve*r.v*(r.i==3?20:40)*r.v*dt*.04}
- if(Math.abs(r.z)>7){r.z=7*Math.sign(r.z);r.vz=0;r.v*=1-dt*.8}
+ ride(r,dt,tv,steer,boost,brake);
  if(count<=0)r.x+=r.v*dt;
  if(!r.done&&r.x>=LEN){r.done=clock;if(r===me)finish()}}
 function spawnCar(){const dir=Math.random()<.5?1:-1,x=me.x+(cars.length<6&&clock<1?rnd(50,220):rnd(190,260));
