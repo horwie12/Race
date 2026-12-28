@@ -22,5 +22,5 @@ function makeGround(tr,wet){
  for(const m of[groundMat,roadMat])if(m)for(const t of[m.map,m.normalMap,m.roughnessMap])t&&t.dispose&&t.dispose();
  const g=groundMaps(tr,wet),r=roadMaps(tr,wet);
  groundMat=new T.MeshStandardMaterial({map:g.map,normalMap:g.normal,roughness:wet?.7:1});
- roadMat=new T.MeshStandardMaterial({map:r.map,normalMap:r.normal,roughnessMap:r.roughness,roughness:1,metalness:wet?.15:0,envMap,envMapIntensity:wet?.55:.3});
+ roadMat=new T.MeshStandardMaterial({map:r.map,normalMap:r.normal,roughnessMap:r.roughness,roughness:1,metalness:wet?.15:0,envMap,envMapIntensity:wet?1.4:.3});
  reflective(roadMat,wet?1:.001);REF.wet.value=wet?1:0;REF.hide.push(roadMat)}

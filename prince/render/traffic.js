@@ -14,6 +14,6 @@ function makeCar(type,color){const g=new T.Group(),paint=mat(color,{metalness:.6
  for(const x of type=='bus'||type=='truck'?[-h+1.1,-h+2.3,h-1.2]:[-h+.8,h-.8])for(const s of[-1,1]){add(g,new T.TorusGeometry(.33,.05,8,24),tyre,V(x,.42,s*(W/2+.055)));for(let i=0;i<5;i++){const a=i*1.2566;add(g,new T.BoxGeometry(.05,.22,.03),rim,V(x-Math.sin(a)*.13,.42+Math.cos(a)*.13,s*(W/2+.075)),[0,0,a])}}
  for(let i=0;i<5;i++)add(g,new T.BoxGeometry(.04,.025,W*.48),rim,V(h+.1,.52+i*.05));
  add(g,new T.BoxGeometry(.03,.14,.52),mat('#f5f3ea'),V(-h-.11,.66));add(g,new T.BoxGeometry(.2,.16,W+.04),tyre,V(h-.02,.42));add(g,new T.BoxGeometry(.2,.16,W+.04),tyre,V(-h+.02,.42));
- merge(g);g.userData={L,W};return g}
+ merge(g);contact(g,L+1,W+.7);g.userData={L,W};return g}
 // ---------- shared materials
 const carProtos=[['sedan','#c22a2a'],['sedan','#e8e8ec'],['sedan','#1d4fa0'],['suv','#22262c'],['suv','#d9962a'],['suv','#3f8f6a'],['truck','#1f5fb0'],['truck','#b33a22'],['bus','#ffc21a'],['bus','#1c8c7a']].map(a=>makeCar(...a));

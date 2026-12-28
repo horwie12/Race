@@ -21,21 +21,27 @@ function makeRider(d){
  if(has('belt')){add(man,torusG(.125*k,.028,8,32),mat('#4a2d17'),along(.14),[1.5708,lean,0],[.9,1.2,1]);box(man,along(.14).add(V(.12,0,0)),.03,.07,.09,metal('#d0a24a'))}
  if(has('armor')){const am=metal(d.gold?'#d9a63c':has('metal')?'#6d7480':'#2b2e35',.35);ball(man,along(.7).add(V(.045,0,0)),.16*k,am,[.85,1.15,1.15]);for(let i=0;i<3;i++)add(man,torusG(.13*k,.016,8,32),am,along(.22+i*.11),[1.5708,lean,0],[.95,1.22,1])}
  if(has('lines'))for(const s of[-1,1])tube(man,[along(.05).add(V(.05,0,s*.16*k)),along(.5).add(V(.08,0,s*.17*k)),along(.9).add(V(.03,0,s*.2*k))],.009,glowM(d.glow||d.glowLine));
- const legs=[];
+ const legs=[],arms=[];
  for(const s of[-1,1]){
   const z=s*.13,shz=s*.22*k;
   const sp=V(sh.x,sh.y-.04,shz),hand=V(H.x-.02,H.y+.01,s*.27),elbow=ik(sp,hand,.33,.33,p=>-p.y,s*.33*k);
   ball(man,sp,.085*k*baggy,top);
-  rod(man,sp,elbow,.078*k*baggy,top,.058*k*baggy);ball(man,elbow,.058*k*baggy,top);
-  rod(man,elbow,hand,.058*k*baggy,has('tape')||d.hs=="braids"&&!d.gold?skin:top,.038*k);
-  ball(man,hand,.05,glove,[1.2,.85,1]);for(let i=-1;i<2;i++)add(man,torusG(.033,.013,8,16),glove,hand.clone().add(V(0,0,i*.028)));
+  const upper=rod(man,sp,elbow,.078*k*baggy,top,.058*k*baggy),joint=ball(man,elbow,.058*k*baggy,top);
+  const fore=rod(man,elbow,hand,.058*k*baggy,has('tape')||d.hs=="braids"&&!d.gold?skin:top,.038*k);
+  const fist=new T.Group();fist.position.copy(hand);man.add(fist);ball(fist,V(0,0),.058,glove,[1.2,.85,1]);for(let i=-1;i<2;i++)add(fist,torusG(.033,.013,8,16),glove,V(0,0,i*.028));
+  arms.push({s,sp,hand,elbow,upper,joint,fore,fist});
   if(has('shoulders')){const m=metal(d.gold?'#d9a63c':has('metal')?'#6d7480':'#7a1420',.35);for(let i=0;i<3;i++)ball(man,sp.clone().add(V(0,.05-i*.055,s*(.03+i*.025))),.115-i*.012,m,[1.1,.38,1])}
   const L={s,z,thigh:rod(man,hip,sh,.092*k*baggy,pant,.066*k*baggy),shin:rod(man,hip,sh,.066*k,pant,.045*k),knee:ball(man,hip,(has('pads')?.082:.064)*k,has('pads')?black:pant),boot:ball(man,hip,.07,boot,[1.9,.95,1.05]),cuff:ball(man,hip,.056,boot,[1,1.5,1])};legs.push(L);
  }
- function pose(){
-  for(const L of legs){
-   const foot=V(B.x+.06,B.y+.02,L.s*.23),h=V(hip.x,hip.y,L.z),kn=ik(h,foot,.46,.46,p=>p.x,L.s*.19);
-   place(L.thigh,h,kn);place(L.shin,kn,foot);L.knee.position.copy(kn);L.boot.position.copy(foot).add(V(.04,-.02,0));L.cuff.position.copy(foot).add(V(0,.06,0))}}
+ // strike: {side, kick, k} with k from 0 to 1
+ function pose(strike){
+  for(const A of arms){const k=strike&&!strike.kick&&A.s===strike.side?strike.k:0;
+   const to=A.hand.clone().lerp(V(sh.x+.18,sh.y-.08,A.s*.95),k),el=A.elbow.clone().lerp(A.sp.clone().lerp(V(sh.x+.18,sh.y-.08,A.s*.95),.5),k);
+   place(A.upper,A.sp,el);place(A.fore,el,to);A.joint.position.copy(el);A.fist.position.copy(to);A.fist.scale.setScalar(1+k*.5)}
+  for(const L of legs){const k=strike&&strike.kick&&L.s===strike.side?strike.k:0;
+   const h=V(hip.x,hip.y,L.z);let foot=V(B.x+.06,B.y+.02,L.s*.23),kn=ik(h,foot,.46,.46,p=>p.x,L.s*.19);
+   if(k){const out=V(hip.x+.16,hip.y-.1,L.s*1.08);foot=foot.lerp(out,k);kn=kn.lerp(h.clone().lerp(out,.5),k)}
+   place(L.thigh,h,kn);place(L.shin,kn,foot);L.knee.position.copy(kn);L.boot.position.copy(foot).add(V(.04,-.02,0));L.cuff.position.copy(foot).add(V(0,.06,0));L.boot.scale.setScalar(1+k*.35);L.boot.scale.x*=1.9;L.boot.scale.y*=.95;L.boot.scale.z*=1.05}}
  pose();anim.pose=pose;
  // ---- head
  const hd=new T.Group();hd.position.set(sh.x+.07,sh.y+.21,0);man.add(hd);
@@ -89,5 +95,5 @@ function makeRider(d){
  if(has('skull')){const bone=mat('#d8ceb4',{roughness:.6});const c=V(H.x+.3,H.y-.12);ball(g,c,.11,bone,[1.1,.95,1]);ball(g,c.clone().add(V(.12,-.05,0)),.065,bone,[1.8,.8,.9]);for(const s of[-1,1]){ball(g,c.clone().add(V(.095,.02,s*.05)),.025,glowM('#ff2a2a'));rod(g,c.clone().add(V(-.02,.07,s*.06)),c.clone().add(V(-.1,.19,s*.1)),.035,bone,.002);for(let i=0;i<3;i++)rod(g,c.clone().add(V(.13+i*.04,-.08,s*.035)),c.clone().add(V(.13+i*.04,-.14,s*.035)),.009,bone,.001)}}
  if(has('lantern')){const c=V(xf+.12,r*2+.08);tube(g,[V(head.x,head.y),V(c.x-.1,c.y+.3),V(c.x,c.y+.14)],.012,black);ball(g,c,.065,glowM('#ffb347'),[1,1.3,1]);for(const y of[-.1,.1])add(g,cylG(.06,.07,.035,16),metal('#333'),c.clone().add(V(0,y,0)))}
  if(has('mud'))for(let i=0;i<70;i++){const x=Math.random()<.5?xr:xf,a=rnd(0,3.14);ball(g,V(x+Math.cos(a)*rnd(.2,.52),r+Math.sin(a)*rnd(.1,.55),rnd(-.14,.14)),rnd(.008,.022),mat('#4a3423',{roughness:.4}))}
- anim.moving=[...legs.flatMap(L=>[L.thigh,L.shin,L.knee,L.boot,L.cuff])];
+ anim.moving=[...legs.flatMap(L=>[L.thigh,L.shin,L.knee,L.boot,L.cuff]),...arms.flatMap(A=>[A.upper,A.joint,A.fore,A.fist])];
  return{bike:g,man,anim,hip:V(S.x+.02,S.y+.1)}}

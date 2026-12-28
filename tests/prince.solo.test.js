@@ -26,7 +26,7 @@ const errs=[];console.error=e=>errs.push(e.stack);
 for(const f of files){try{vm.runInThisContext(fs.readFileSync(path.join(dir,f),'utf8'),{filename:f})}catch(e){errs.push(e.stack);break}}
 if(errs.length){console.log(errs[0]);process.exit(1)}
 let T=0;const frames=n=>{for(let i=0;i<n;i++){T+=33;raf.shift()(T)}};
-frames(3);
+frames(3);timers.length=0; // the opening title sets its own timer
 const txt=i=>els[i].innerHTML||els[i].textContent;
 function race(label){let n=0,falls={},hits=0;const msgs={};
  while(timers.length==0&&n<9000){if(n%20==0){const k=['KeyA','KeyD','KeyW'][n/20%3|0];global.on_keyup({code:'KeyA'});global.on_keyup({code:'KeyD'});global.on_keydown({code:k,preventDefault(){}})}

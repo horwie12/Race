@@ -4,8 +4,8 @@ const GFX={on:typeof T.REVISION==='string'&&!!ren.capabilities.isWebGL2,tier:2,r
 const LOOK={
  mountain:{lo:[.95,1.0,1.08],hi:[1.04,1.01,.96],sat:1.08,con:1.07,exp:1.0, mist:.008},
  snow:    {lo:[.93,1.0,1.1], hi:[1.0,1.01,1.03],sat:.94, con:1.05,exp:.8,  mist:.012},
- highway: {lo:[.94,.96,1.12],hi:[1.1,1.0,.9],   sat:1.12,con:1.1, exp:1.02,mist:.007},
- city:    {lo:[.92,.94,1.18],hi:[1.1,.97,.98],  sat:1.18,con:1.12,exp:1.05,mist:.01},
+ highway: {lo:[.94,.96,1.12],hi:[1.1,1.0,.9],   sat:1.12,con:1.1, exp:1.22,mist:.007},
+ city:    {lo:[.92,.94,1.18],hi:[1.1,.97,.98],  sat:1.18,con:1.12,exp:1.3, mist:.01},
  woods:   {lo:[.93,1.05,1.0],hi:[1.04,1.03,.92],sat:1.06,con:1.08,exp:1.0, mist:.016},
  desert:  {lo:[1.04,.96,.96],hi:[1.08,1.01,.88],sat:1.1, con:1.08,exp:.95, mist:.005}};
 const quadCam=new T.OrthographicCamera(-1,1,1,-1,0,1),quadScene=new T.Scene();

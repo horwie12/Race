@@ -7,10 +7,11 @@ function finish(){
  let best='';try{const k='best-'+tr.id,o=+localStorage.getItem(k)||0;if(!o||me.done<o){localStorage.setItem(k,me.done);best='New best time!'}else best='Your best: '+o.toFixed(1)+' s'}catch(e){}
  let table=res.map((o,i)=>`<div class="res" style="color:${o.r===me?'#ffc21a':'#fff'}"><span>${i+1}</span><span>${o.r===me?'You':o.r.label}</span><span>${o.t.toFixed(1)} s</span></div>`).join('');
  let title=place==1?'You win!':place+ORD[place-1]+' place',next='Race again';
+ const who=i=>+i==sel?'You':champ.names[champ.ids.indexOf(+i)];
  if(champ){res.forEach((o,i)=>champ.pts[o.r.i]=(champ.pts[o.r.i]||0)+[10,7,5,3,2,1][i]);champ.round++;
   const tab=Object.entries(champ.pts).sort((a,b)=>b[1]-a[1]);
-  table+=`<div style="margin-top:10px"><b>Championship points</b></div>`+tab.map(([i,p],n)=>`<div class="res"><span>${n+1}</span><span>${D[i].name}</span><span>${p}</span></div>`).join('');
-  if(champ.round==6){title=+tab[0][0]==sel?'Champion!':D[tab[0][0]].name+' takes the title';next='Back to menu'}else next='Next: '+TRACKS[champ.round].name}
+  table+=`<div style="margin-top:10px"><b>Championship points</b></div>`+tab.map(([i,p],n)=>`<div class="res"><span>${n+1}</span><span>${who(i)}</span><span>${p}</span></div>`).join('');
+  if(champ.round==6){title=+tab[0][0]==sel?'Champion!':who(tab[0][0])+' takes the title';next='Back to menu'}else next='Next: '+TRACKS[champ.round].name}
  $('over').innerHTML=`<h1>${title}</h1><div>${tr.name} · ${best}</div><div class="card">${table}</div>`;
  if(net)next='Race online again';
  btn('over',next,()=>{if(net){const f=net.friends;leave();return goOnline(f)}if(champ){if(champ.round==6)return menu();trk=champ.round}startRace()}).className='go';

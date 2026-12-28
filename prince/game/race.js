@@ -9,12 +9,14 @@ function startRace(info){
  farG=new T.Group();for(let i=0;i<22;i++){const z=-260+i*25+rnd(-8,8),h=tr.cap?rnd(45,95):rnd(14,45),x=rnd(270,330),m=new T.MeshBasicMaterial({color:col(tr.far),fog:false});
    if(tr.id=='city'||tr.id=='highway')add(farG,new T.BoxGeometry(12,h*1.3,16),m,V(x,h*.5,z));else{add(farG,new T.ConeGeometry(h*.8,h,tr.id=='desert'?4:7,1),m,V(x,h/2-6,z));if(tr.cap)add(farG,new T.ConeGeometry(h*.25,h*.31,7,1),new T.MeshBasicMaterial({color:col('#f4f8ff'),fog:false}),V(x-.5,h*.85-6,z))}}
  scene.add(farG);setRain(wet);
- snowPts=null;if(tr.snow||tr.id=='desert'||tr.id=='woods'){const n=700,p=new Float32Array(n*3);for(let i=0;i<n;i++)p.set([rnd(-15,45),rnd(0,14),rnd(-18,18)],i*3);const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));snowPts=new T.Points(g,new T.PointsMaterial({color:col(tr.snow?'#ffffff':tr.id=='woods'?'#d8ff9a':'#f0c890'),size:tr.snow?.14:.07,transparent:true,opacity:.8}));snowPts.frustumCulled=false;scene.add(snowPts)}
+ U.uSnow.value=tr.snow?1:0;setParticles(tr);
  const GRID=[[6,-1.75],[6,5.25],[3,-5.25],[-4,-1.75],[-4,5.25],[0,1.75]];
- if(info){racers=info.slots.map(s=>{const r=newRacer(s.char,GRID[s.slot][0],GRID[s.slot][1],s.slot==info.you,s.name);r.slot=s.slot;r.human=!s.bot;r.mine=s.slot==info.you||(s.bot&&info.host==info.you);return r});me=racers[info.you];net.host=info.host;net.me=info.you}
+ let mine='';try{mine=$('nick').value}catch(e){}
+ const names=info?rivalNames(info.slots.filter(s=>!s.bot).map(s=>s.name),seeded(info.seed+7)):rivalNames([mine]);
+ if(info){let next=0;racers=info.slots.map(s=>{const r=newRacer(s.char,GRID[s.slot][0],GRID[s.slot][1],s.slot==info.you,s.bot?names[next++]:s.name);r.slot=s.slot;r.human=!s.bot;r.mine=s.slot==info.you||(s.bot&&info.host==info.you);return r});me=racers[info.you];net.host=info.host;net.me=info.you}
  else{const others=D.map((_,i)=>i).filter(i=>i!=sel).sort(()=>Math.random()-.5).slice(0,5);
   me=newRacer(sel,0,1.75,true);me.slot=0;me.mine=true;racers=[me];
-  GRID.slice(0,5).forEach((p,k)=>{const r=newRacer(champ?champ.ids[k]:others[k],p[0],p[1]);r.slot=k+1;r.mine=true;racers.push(r)})}
+  GRID.slice(0,5).forEach((p,k)=>{const id=champ?champ.ids[k]:others[k],r=newRacer(id,p[0],p[1],false,champ?champ.names[k]:names[k]);r.slot=k+1;r.mine=true;racers.push(r)})}
  // online traffic comes from the shared seed so everyone sees the same cars
  plan=[];if(info)for(const dir of[1,-1]){let x=dir>0?70:150;const end=dir>0?LEN+200:LEN+14*190;while(x<end){plan.push({x0:x,dir,z:LANES[(dir>0?2:0)+(rand()*2|0)],p:rand()*carProtos.length|0,car:null,gone:false});x+=44+rand()*50}}
  cars=[];picks=[];
@@ -23,6 +25,7 @@ function startRace(info){
    if(type=='boost'){const s=new T.Shape();[[.1,.7],[-.4,-.05],[-.05,-.05],[-.15,-.7],[.4,.1],[.05,.1]].forEach((p,i)=>i?s.lineTo(...p):s.moveTo(...p));const m=add(g,new T.ExtrudeGeometry(s,{depth:.18,bevelEnabled:false}),boltM);m.rotation.y=1.5708}
    else{add(g,new T.OctahedronGeometry(.45),shieldM);add(g,new T.TorusGeometry(.7,.06,8,28),shieldM,null,[0,1.5708,0])}
    g.position.set(x,1,z);scene.add(g);picks.push({g,x,z,type,off:0})}
- clock=0;count=3.9;freeze=0;shake=0;goAt=performance.now()+3900;sendT=0;say(tr.name+(champ?' · round '+(champ.round+1)+' of 6':''),'#ffc21a',3)}
+ clock=0;count=3.9;freeze=0;shake=0;goAt=performance.now()+3900;sendT=0;useEnv(skyLight(tr,wet,wet?mixHex(tr.sky[0],'#141a2b',.4):tr.sky[0],wet?mixHex(tr.sky[1],'#5d6478',.35):tr.sky[1]));
+ say(tr.name+(champ?' · round '+(champ.round+1)+' of 6':''),'#ffc21a',3)}
 const ORD=['st','nd','rd','th','th','th'];
 const standing=()=>[...racers].sort((a,b)=>(a.done||1e9)-(b.done||1e9)||b.x-a.x);
