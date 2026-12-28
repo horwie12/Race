@@ -45,6 +45,11 @@ function drive(r,dt){
  ride(r,dt,tv,steer,boost,brake);
  if(count<=0)r.x+=r.v*dt;
  if(!r.done&&r.x>=LEN){r.done=clock;if(r===me)finish()}}
+function glance(r,c,dt){if(r.fall>0||r.kind)return;
+ const side=Math.sign(r.z-c.z)||(c.z>3.5?-1:1),edge=c.z+side*(c.W/2+.36);
+ r.z+=Math.max(-14*dt,Math.min(14*dt,edge-r.z));r.vz=side*2.5;
+ if(!(r.bumped>clock)){r.v=Math.max(Math.abs(c.v),r.v*.82);if(r===me){shake=.18;beep(120,.12,'square',60)}}
+ r.bumped=clock+.5}
 function spawnCar(){const dir=Math.random()<.5?1:-1,x=me.x+(cars.length<6&&clock<1?rnd(50,220):rnd(190,260));
  if(cars.some(c=>Math.abs(c.g.position.x-x)<[34,26,21][level]))return;
  const p=carProtos[Math.random()*carProtos.length|0],g=p.clone();g.userData=p.userData;const z=dir>0?LANES[2+(Math.random()*2|0)]:LANES[Math.random()*2|0];
@@ -64,6 +69,8 @@ function step(dt){
    if(Math.abs(dx)<c.L/2+.8&&dz<c.W/2+.35){
      if(r.i==14&&dz>c.W/2-.05){r.z+=Math.sign(r.z-c.z)*dt*5;continue}
      if(r.kind=='cut'){if(c.e)c.e.gone=true;else c.g.position.x+=400;continue}
+     // going your way: you glance off and keep riding
+     if(c.dir>0){glance(r,c,dt);continue}
      if(r.fall<=0&&r.inv<=0&&!r.kind){const hit=knock(r,'car');if(!hit&&r.inv<=0)r.inv=1}}
    else if(r===me&&Math.abs(dx)<2&&dz<c.W/2+1.3&&!c.missed.has(r)&&r.fall<=0){c.missed.add(r);r.nitro=Math.min(100,r.nitro+(r.i==8?22:11));r.ult=Math.min(100,r.ult+4);say('Near miss +boost','#ffc21a',.6)}}
   for(const p of picks){if(p.off>0)continue;if(Math.abs(p.x-r.x)<1.6+r.v*dt&&Math.abs(p.z-r.z)<(r.i==6?2.4:1.3)&&r.fall<=0){
