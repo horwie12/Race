@@ -1,0 +1,23 @@
+// Joins the meshes of a finished model so it draws quickly
+// ---------- merging for speed
+function merge(root,skip){
+ root.updateMatrixWorld(true);
+ const inv=new T.Matrix4().copy(root.matrixWorld).invert(),by=new Map(),gone=[];
+ (function walk(o){for(const c of o.children){if(c.userData.keep||(skip&&skip.includes(c)))continue;
+  if(c.isMesh){const m=c.material;if(!by.has(m))by.set(m,[]);const g=c.geometry.index?c.geometry.toNonIndexed():c.geometry.clone();g.applyMatrix4(new T.Matrix4().multiplyMatrices(inv,c.matrixWorld));by.get(m).push(g);gone.push(c)}
+  walk(c)}})(root);
+ gone.forEach(c=>{c.geometry.dispose();c.parent&&c.parent.remove(c)});
+ for(const[m,list]of by){const out=new T.BufferGeometry();
+  for(const[n,s]of[['position',3],['normal',3],['uv',2]]){let len=0;for(const g of list)len+=g.attributes.position.count*s;const a=new Float32Array(len);let at=0;
+   for(const g of list){if(g.attributes[n])a.set(g.attributes[n].array,at);at+=g.attributes.position.count*s}out.setAttribute(n,new T.BufferAttribute(a,s))}
+  list.forEach(g=>g.dispose());const mesh=new T.Mesh(out,m);mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;root.add(mesh)}
+ return root}
+function buildRacer(d){
+ const u=makeRider(d);
+ for(const[w]of u.anim.wheels){merge(w);w.userData.keep=1}
+ u.anim.flags.forEach(f=>f.mesh.userData.keep=1);
+ u.anim.moving.forEach(o=>o.userData.keep=1);
+ merge(u.bike,[u.man]);merge(u.man);
+ const root=new T.Group(),lean=new T.Group(),piv=new T.Group();
+ piv.position.copy(u.hip);u.man.position.copy(u.hip).multiplyScalar(-1);piv.add(u.man);lean.add(u.bike,piv);root.add(lean);
+ return{root,lean,piv,bike:u.bike,hip:u.hip,anim:u.anim}}
