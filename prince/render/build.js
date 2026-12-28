@@ -12,8 +12,8 @@ function merge(root,skip){
    for(const g of list){if(g.attributes[n])a.set(g.attributes[n].array,at);at+=g.attributes.position.count*s}out.setAttribute(n,new T.BufferAttribute(a,s))}
   list.forEach(g=>g.dispose());const mesh=new T.Mesh(out,m);mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;root.add(mesh)}
  return root}
-function buildRacer(d){
- const u=makeRider(d);
+function buildRacer(d,level=1){
+ detail=level;const u=makeRider(d);detail=1;
  for(const[w]of u.anim.wheels){merge(w);w.userData.keep=1}
  u.anim.flags.forEach(f=>f.mesh.userData.keep=1);
  u.anim.moving.forEach(o=>o.userData.keep=1);

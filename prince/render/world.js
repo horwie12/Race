@@ -1,10 +1,4 @@
 // Roadside scenery, buildings and road segments
-function facade(base,lit){return canvas(256,512,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);
- for(let i=0;i<2500;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.12})`;g.fillRect(rnd(0,w),rnd(0,h),2,3)}
- for(let y=14;y<h-70;y+=44){g.fillStyle='#0004';g.fillRect(0,y+34,w,5);for(let x=12;x<w-20;x+=40){const on=Math.random()<lit;const gr=g.createLinearGradient(x,y,x+28,y+32);gr.addColorStop(0,on?'#ffe7a8':'#9cc4e0');gr.addColorStop(1,on?'#d99b45':'#1d3146');
-   g.fillStyle='#20242c';g.fillRect(x-2,y-2,32,36);g.fillStyle=gr;g.fillRect(x,y,28,32);g.fillStyle='#20242c';g.fillRect(x+13,y,2,32)}}
- g.fillStyle='#14161c';g.fillRect(0,h-62,w,62);for(let x=8;x<w;x+=64){g.fillStyle='#ffd89a';g.fillRect(x,h-48,50,48);g.fillStyle='#3a2a18';g.fillRect(x+23,h-48,3,48)}
- g.fillStyle=['#b3202a','#1c6b4e','#24427a'][Math.random()*3|0];g.fillRect(0,h-66,w,12)})}
 const SEG=48,NSEG=9;
 function segment(tr,v){
  const g=new T.Group(),id=tr.id;
@@ -16,9 +10,15 @@ function segment(tr,v){
  const pine=(x,z,s,snowy)=>{cyl(x,.6*s,z,.14*s,.2*s,1.2*s,mat('#4a3322'));for(let k=0;k<4;k++){cyl(x,(1.4+k*.75)*s,z,0,(1.45-k*.28)*s,1.4*s,mat(snowy?'#2f4f4a':'#1f4a2c',{flatShading:true}),9);if(snowy)cyl(x,(1.83+k*.75)*s,z,0,(.82-k*.15)*s,.6*s,mat('#f2f8fc'),9)}};
  const rock=(x,z,r,c)=>add(g,new T.DodecahedronGeometry(r,0),mat(c,{flatShading:true,roughness:1}),V(x,r*.5,z),[rnd(0,3),rnd(0,3),0]);
  const billboard=(x,z,y=4.4)=>{for(const dx of[-1.8,1.8])cyl(x,y/2,z+dx*.35,.09,.12,y,metal('#666c76',.5));const p=add(g,new T.PlaneGeometry(6,2.3),ad(),V(x,y+.9,z),[0,-1.5708+(z>0?-.35:.35),0]);p.castShadow=false;bx(x+.12,y+.9,z,.12,2.5,.2,mat('#222'))};
- const lamp=(x,s)=>{cyl(x,3,s*8.4,.07,.11,6,metal('#777d88',.5));bx(x,5.95,s*7.6,.12,.1,1.7,metal('#777d88',.5));bx(x,5.85,s*6.9,.35,.12,.5,glowM('#ffe2a8'))};
+ const lamp=(x,s)=>{cyl(x,3,s*8.4,.07,.11,6,metal('#777d88',.5));bx(x,5.95,s*7.6,.12,.1,1.7,metal('#777d88',.5));bx(x,5.85,s*6.9,.35,.12,.5,glowM('#ffe2a8'));if(id=='city'||id=='highway')add(g,new T.CylinderGeometry(.14,1.9,5.7,20,1,true),shaftM,V(x,2.95,s*6.9))};
  const house=(x,z,w,h,dp,c,roof)=>{bx(x,h/2,z,w,h,dp,mat(c));const r=add(g,new T.CylinderGeometry(0,Math.max(w,dp)*.78,h*.55,4),mat(roof),V(x,h+h*.27,z),[0,.785,0]);const s=Math.sign(z);for(const dx of[-w*.28,w*.28])bx(x+dx,h*.55,z-s*(dp/2+.02),.8,.8,.06,glowM('#ffd27a'));bx(x,.75,z-s*(dp/2+.03),.8,1.5,.06,mat('#3a2416'));const p=add(g,new T.PlaneGeometry(w*.8,.75),ad(),V(x,h-.45,z-s*(dp/2+.08)),[0,s>0?3.1416:0,0])};
  both(s=>{bx(SEG/2,.04,s*7.8,SEG,.12,.6,mat(id=='city'?'#9a9ca2':'#b8b4a8'))});
+ // kerb stripes, reflector posts, cat's eyes, pebbles and grass
+ both(s=>{for(let x=0;x<SEG;x+=2)bx(x+.5,.11,s*7.8,1,.04,.62,mat(x%4?'#d9d6cc':(id=='snow'?'#2f62b8':'#c4202c')));
+  for(let x=4;x<SEG;x+=8){cyl(x,.42,s*8.2,.04,.05,.62,mat('#e6e8ec'));bx(x-.045,.66,s*8.2,.02,.09,.07,glowM(s>0?'#ff5a3a':'#cfe8ff'))}
+  for(let i=0;i<40;i++)rock(rnd(0,SEG),s*rnd(8.2,10.4),rnd(.03,.11),id=='snow'?'#c9d8e6':'#7d776d');
+  if(id=='woods'||id=='mountain'||id=='highway')for(let i=0;i<60;i++){const x=rnd(0,SEG),z=s*rnd(8.7,14);cyl(x,.16,z,0,rnd(.05,.11),rnd(.22,.45),mat(i%3?'#4d7a34':'#6c8c3c',{flatShading:true}),5)}});
+ for(let x=2;x<SEG;x+=4)for(const z of[-3.5,3.5])bx(x+1,.015,z,.14,.03,.1,glowM('#ffdf9a'));
  if(id=='mountain'){both(s=>{for(let x=1;x<SEG;x+=3){bx(x,.45,8.5,.14,.9,.14,metal('#aab0b8'))}});bx(SEG/2,.8,8.5,SEG,.28,.08,metal('#cfd4dc',.35));
   for(let x=0;x<SEG;x+=4){rock(x+rnd(-1,1),-rnd(11,13),rnd(2.5,5),'#6e655c');rock(x,-rnd(16,22),rnd(5,9),'#7c7268')}
   for(let i=0;i<9;i++)pine(rnd(0,SEG),rnd(11,26),rnd(.8,1.6));billboard(12,11);if(v%2)house(32,14,6,3,5,'#8a5a38','#4a2c22')}
@@ -39,8 +39,12 @@ function segment(tr,v){
  merge(g);g.children.forEach(c=>c.castShadow=false);return g}
 function tower(g,x,z,w,h,d){const m=facades[Math.random()*facades.length|0];const s=Math.sign(z);
  const geo=new T.BoxGeometry(w,h,d),uv=geo.attributes.uv;for(let i=0;i<uv.count;i++){const face=i/4|0;if(face!=2&&face!=3)uv.setY(i,uv.getY(i)*Math.max(1,Math.round(h/14)))}
- add(g,geo,m,V(x,h/2,z));add(g,new T.BoxGeometry(w+.3,.4,d+.3),mat('#6a6d76'),V(x,h+.2,z));add(g,new T.BoxGeometry(w*.35,1.2,d*.35),mat('#50535b'),V(x+w*.15,h+.9,z));
+ add(g,geo,m,V(x,h/2,z));
+ for(let y=3.6;y<h-1;y+=Math.max(3.4,h/6))add(g,new T.BoxGeometry(w+.18,.14,d+.18),mat('#8a8d96'),V(x,y,z));
+ for(const dx of[-w/2,w/2])add(g,new T.BoxGeometry(.3,h,.3),mat('#6a6d76'),V(x+dx,h/2,z-s*d/2));add(g,new T.BoxGeometry(w+.3,.4,d+.3),mat('#6a6d76'),V(x,h+.2,z));add(g,new T.BoxGeometry(w*.35,1.2,d*.35),mat('#50535b'),V(x+w*.15,h+.9,z));
  add(g,new T.CylinderGeometry(.04,.04,3,6),metal('#999'),V(x-w*.3,h+1.9,z))}
-const facades=['#8c5a48','#b9b2a4','#4f5d72','#6d4d66','#39485c'].map((c,i)=>new T.MeshStandardMaterial({map:facade(c,i>2?.45:.22),roughness:.55,metalness:.25,envMap,emissive:new T.Color(1,1,1),emissiveIntensity:.0}));
-facades.forEach(m=>{m.emissiveMap=m.map;m.emissiveIntensity=.22});
+const facades=['#8c5a48','#b9b2a4','#4f5d72','#6d4d66','#39485c'].map((c,i)=>{const x=facadeMaps(c,i>2?.45:.22);
+ return new T.MeshStandardMaterial({map:x.map,normalMap:x.normal,roughnessMap:x.rough,roughness:1,metalness:.3,envMap,emissive:new T.Color(1,1,1),emissiveMap:x.glow,emissiveIntensity:1.1})});
+// cones of light under the street lamps
+const shaftM=new T.MeshBasicMaterial({color:new T.Color(1,.72,.38),transparent:true,opacity:.055,blending:T.AdditiveBlending,depthWrite:false,fog:false,side:T.DoubleSide});
 let groundMat,roadMat;

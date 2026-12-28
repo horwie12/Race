@@ -19,18 +19,22 @@ const BIKES={
  okada:    {th:.08, r:.43,wb:1.55,S:[-.22,.96], H:[.45,1.18],B:[.10,.42], spokes:9}};
 
 function wheel(g,x,r,d,o){const w=new T.Group();w.position.set(x,r,0);g.add(w);
- const th=o.th,rub=mat('#0c0c0e',{roughness:.95,bumpMap:weave,bumpScale:.02});
- add(w,new T.TorusGeometry(r-th,th,12,36),rub);
+ const th=o.th,rub=mat('#0c0c0e',{roughness:.9,normalMap:grainN});
+ add(w,torusG(r-th,th,16,56),rub);
+ // tread grooves and valve
+ if(!o.knob&&detail==1)for(let i=0;i<40;i++){const a=i/40*6.283;for(const s of[-1,1])box(w,V(Math.cos(a+s*.04)*(r-.012),Math.sin(a+s*.04)*(r-.012),s*th*.45),.012,.035,th*.75,mat('#050506',{roughness:1}),[s*.5,0,a-1.5708])}
+ rod(w,V(r-th*2.1,0,0),V(r-th*2.7,0,0),.008,metal('#c9ced6'));
  const rim=d.b=="neon"?glowM(d.glow):metal({emoto:'#d8a23a',iron:'#3a3d44',steam:'#b98a3c',night:'#22262a',super:'#e3b341',enduro:'#22252b',supermoto:'#19c4d8'}[d.b]||'#c9ced6');
  const inner=r-th*1.9;
- for(const z of[-th*.55,th*.55])add(w,new T.TorusGeometry(inner,.014,8,36),rim,V(0,0,z));
- if(d.b=="bobber")for(const z of[-th*.9,th*.9])add(w,new T.TorusGeometry(r-th*1.25,.022,8,36),mat('#eee9dc',{roughness:.8}),V(0,0,z));
+ for(const z of[-th*.55,th*.55])add(w,torusG(inner,.014,8,36),rim,V(0,0,z));
+ if(d.b=="bobber")for(const z of[-th*.9,th*.9])add(w,torusG(r-th*1.25,.022,8,36),mat('#eee9dc',{roughness:.8}),V(0,0,z));
  rod(w,V(0,0,-.1),V(0,0,.1),.055,metal('#777d87'));
  if(d.b=="rover"){for(let i=0;i<10;i++){const a=i/10*6.283;tube(w,[V(0,0),V(Math.cos(a+.3)*r*.45,Math.sin(a+.3)*r*.45),V(Math.cos(a)*inner,Math.sin(a)*inner)],.022,metal('#8d939e'))}}
  else{const n=o.spokes,thin=n>20;for(let i=0;i<n;i++){const a=i/n*6.283;rod(w,V(0,0,(i%2?1:-1)*.05),V(Math.cos(a)*inner,Math.sin(a)*inner),thin?.006:.022,thin?metal('#dfe3ea'):rim,thin?.006:.01)}}
  // brake disc
- add(w,new T.TorusGeometry(r*.3,.02,8,40),metal('#9aa0aa'),V(0,0,.11));
- add(w,new T.TorusGeometry(r*.22,.01,8,32),metal('#5c616a'),V(0,0,.11));
+ add(w,torusG(r*.3,.02,8,40),metal('#9aa0aa'),V(0,0,.11));
+ add(w,torusG(r*.22,.01,8,32),metal('#5c616a'),V(0,0,.11));
+ if(detail==1)for(let i=0;i<8;i++){const a=i/8*6.283;ball(w,V(Math.cos(a)*r*.25,Math.sin(a)*r*.25,.13),.009,metal('#e8eef5'))}
  const studs=d.x.includes('studs');
  if(o.knob||studs)for(let i=0;i<44;i++){const a=i/44*6.283;box(w,V(Math.cos(a)*(r-.008),Math.sin(a)*(r-.008),(i%2?1:-1)*th*.45),.035,.035,.045,studs?metal('#e8eef5'):rub,[0,0,a])}
  return w}
@@ -66,26 +70,26 @@ function makeBike(d){
   rod(g,V(xr,rr,s*sz),V(-.12,.5,s*.11),.042,d.b=="night"?black:chrome);
   rod(g,V(xr,rr,s*sz),V(S.x-.2,S.y-.12,s*.1),.026,black);
   // rear spring
-  for(let i=1;i<9;i++){const t=i/10,a=V(xr,rr),b=V(S.x-.2,S.y-.12);add(g,new T.TorusGeometry(.04,.009,6,14),d.b=="super"||d.b=="neon"?glowM(d.glow||d.glowLine):chrome,V(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,s*(sz+(.1-sz)*t)),[1.5708,Math.atan2(a.x-b.x,b.y-a.y),0])}
+  for(let i=1;i<9;i++){const t=i/10,a=V(xr,rr),b=V(S.x-.2,S.y-.12);add(g,torusG(.04,.009,6,14),d.b=="super"||d.b=="neon"?glowM(d.glow||d.glowLine):chrome,V(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,s*(sz+(.1-sz)*t)),[1.5708,Math.atan2(a.x-b.x,b.y-a.y),0])}
   // footpegs
   rod(g,V(B.x+.06,B.y-.06,s*.1),V(B.x+.06,B.y-.06,s*.3),.022,chrome)}
  // chain and sprockets
- add(g,new T.TorusGeometry(.11,.014,8,30),engine,V(xr,rr,-.12));add(g,new T.TorusGeometry(.06,.014,8,24),engine,V(-.12,.46,-.12));
+ add(g,torusG(.11,.014,8,30),engine,V(xr,rr,-.12));add(g,torusG(.06,.014,8,24),engine,V(-.12,.46,-.12));
  for(const dy of[1,-1])rod(g,V(-.12,.46+dy*.06,-.12),V(xr,rr+dy*.11,-.12),.009,black);
  // power unit
  if(o.electric){shell(g,[[-.26,.38],[.24,.38],[.32,.56],[.18,.76],[-.2,.74]],.24,d.b=="night"?black:paint);
   for(const s of[-1,1]){for(let i=0;i<4;i++)box(g,V(0,.46+i*.07,s*.127),.42-i*.02,.016,.012,d.b=="night"?engine:glowM(d.glow));
-   add(g,new T.TorusGeometry(.09,.022,8,28),chrome,V(-.12,.46,s*.13))}}
+   add(g,torusG(.09,.022,8,28),chrome,V(-.12,.46,s*.13))}}
  else if(d.b=="steam"){rod(g,V(-.36,.62),V(.34,.62),.19,brass);
-  for(const x of[-.3,-.08,.14,.3])add(g,new T.TorusGeometry(.193,.013,8,32),metal('#5b4420'),V(x,.62),[0,1.5708,0]);
+  for(const x of[-.3,-.08,.14,.3])add(g,torusG(.193,.013,8,32),metal('#5b4420'),V(x,.62),[0,1.5708,0]);
   ball(g,V(.35,.62),.17,brass,[.45,1,1]);ball(g,V(.42,.62),.055,glowM('#ff8a2a'),[.3,1,1]);
-  rod(g,V(.18,.78),V(.2,1.02),.045,metal('#3a2c18'));add(g,new T.TorusGeometry(.05,.016,8,24),brass,V(.2,1.03),[1.5708,0,0]);
+  rod(g,V(.18,.78),V(.2,1.02),.045,metal('#3a2c18'));add(g,torusG(.05,.016,8,24),brass,V(.2,1.03),[1.5708,0,0]);
   for(const s of[-1,1]){rod(g,V(-.3,.45,s*.2),V(.1,.45,s*.2),.06,engine);rod(g,V(.1,.45,s*.2),V(xr,rr,s*.17),.016,chrome);
-   add(g,new T.TorusGeometry(.045,.012,8,24),brass,V(-.05,.66,s*.2));ball(g,V(-.05,.66,s*.195),.038,mat('#f5efd8'),[1,1,.3])}
+   add(g,torusG(.045,.012,8,24),brass,V(-.05,.66,s*.2));ball(g,V(-.05,.66,s*.195),.038,mat('#f5efd8'),[1,1,.3])}
   rod(g,V(-.3,.46,-.19),V(xr-.2,.42,-.19),.04,brass)}
  else{box(g,V(0,.49),.44,.22,.22,engine);
-  for(const s of[-1,1]){add(g,new T.CylinderGeometry(.13,.13,.05,28),chrome,V(-.06,.46,s*.13),[1.5708,0,0]);add(g,new T.CylinderGeometry(.06,.06,.07,20),engine,V(-.06,.46,s*.14),[1.5708,0,0])}
-  for(const a of[-.45,.45]){const c=V(-Math.sin(a)*.18,.66+Math.cos(a)*.02);for(let i=0;i<6;i++)add(g,new T.CylinderGeometry(.11-i*.005,.11-i*.005,.016,24),metal('#9aa0ab',.4),V(c.x-Math.sin(a)*i*.025,c.y-.06+Math.cos(a)*i*.025),[0,0,a])}
+  for(const s of[-1,1]){add(g,cylG(.13,.13,.05,28),chrome,V(-.06,.46,s*.13),[1.5708,0,0]);add(g,cylG(.06,.06,.07,20),engine,V(-.06,.46,s*.14),[1.5708,0,0])}
+  for(const a of[-.45,.45]){const c=V(-Math.sin(a)*.18,.66+Math.cos(a)*.02);for(let i=0;i<6;i++)add(g,cylG(.11-i*.005,.11-i*.005,.016,24),metal('#9aa0ab',.4),V(c.x-Math.sin(a)*i*.025,c.y-.06+Math.cos(a)*i*.025),[0,0,a])}
   // exhausts
   const high=["rally","enduro","scrambler","supermoto"].includes(d.b),under=d.b=="super";
   for(const s of d.b=="iron"||d.b=="bobber"||under?[-1,1]:[1]){
@@ -116,24 +120,31 @@ function makeBike(d){
  else{
   const long=d.b=="bobber"||d.b=="night"?.08:0;
   shell(g,[[-.16-long,top-.14],[-.06,top+.04],[.2,top+.06],[.36,top-.04],[.28,top-.18],[0,top-.2]],.26,paint);
-  add(g,new T.CylinderGeometry(.04,.04,.03,20),chrome,V(.1,top+.075));
+  add(g,cylG(.04,.04,.03,20),chrome,V(.1,top+.075));
   for(const s of[-1,1])tube(g,[V(-.1,top-.07,s*.133),V(.08,top-.03,s*.136),V(.3,top-.07,s*.133)],.008,d.b=="iron"||d.b=="night"?engine:chrome);
   for(const s of[-1,1])shell(g,[[S.x-.1,top-.16],[S.x+.24,top-.16],[S.x+.18,top-.34],[S.x-.02,top-.32]],.03,paint,s*.12)}
  // lamps
- if(d.b!="super"){ball(g,V(H.x+.14,H.y-.14),.11,d.b=="emoto"||d.b=="night"?paint:chrome);ball(g,V(H.x+.22,H.y-.14),.075,glowM(d.glow||'#fff1c4'));add(g,new T.TorusGeometry(.08,.012,8,28),chrome,V(H.x+.235,H.y-.14),[0,1.5708,0])}
+ if(d.b!="super"){ball(g,V(H.x+.14,H.y-.14),.11,d.b=="emoto"||d.b=="night"?paint:chrome);ball(g,V(H.x+.22,H.y-.14),.075,glowM(d.glow||'#fff1c4'));add(g,torusG(.08,.012,8,28),chrome,V(H.x+.235,H.y-.14),[0,1.5708,0])}
  else for(const s of[-1,1])ball(g,V(xf+.02,H.y-.23,s*.07),.035,glowM('#eaf4ff'),[1.4,.7,1.2]);
  ball(g,V(xr-.12,S.y-.14),.04,glowM('#ff2030'),[1,.8,2]);
  // number plate
  box(g,V(xr-.22,S.y-.28),.02,.12,.22,mat('#f5f3ea'),[0,0,.25]);
  // instruments
- add(g,new T.CylinderGeometry(.055,.055,.035,20),black,V(H.x+.05,H.y+.02),[0,0,-.6]);
+ add(g,cylG(.055,.055,.035,20),black,V(H.x+.05,H.y+.02),[0,0,-.6]);
  // windshield
  if(d.b=="snow")shell(g,[[H.x+.14,H.y-.06],[H.x+.12,H.y+.26],[H.x+.18,H.y+.26],[H.x+.24,H.y-.08]],.32,mat('#bfe4ff',{metalness:.6,roughness:.05,transparent:true,opacity:.45}));
  // seat
  ball(g,V(S.x-.1,S.y-.03),.09,mat(d.b=="bobber"||d.b=="cafe"||d.b=="steam"?'#4a2618':'#17161a',{roughness:.8}),[3.1,.55,1.15]);
  // fenders
- if(["bobber","okada","iron","night","scrambler","snow","steam"].includes(d.b))for(const x of[xr,xf])add(g,new T.TorusGeometry(r+.04,th*.7,8,48,d.b=="bobber"?2.4:2),paint,V(x,r),[0,0,.55]);
- if(d.b=="neon"||d.b=="cafe"||d.b=="emoto"||d.b=="super")add(g,new T.TorusGeometry(r+.035,th*.6,8,40,1.3),paint,V(xf,r),[0,0,.9]);
+ if(["bobber","okada","iron","night","scrambler","snow","steam"].includes(d.b))for(const x of[xr,xf])add(g,torusG(r+.04,th*.7,8,48,d.b=="bobber"?2.4:2),paint,V(x,r),[0,0,.55]);
+ if(d.b=="neon"||d.b=="cafe"||d.b=="emoto"||d.b=="super")add(g,torusG(r+.035,th*.6,8,40,1.3),paint,V(xf,r),[0,0,.9]);
  if(d.b=="rally"||d.b=="enduro"||d.b=="supermoto"){ball(g,V(xf+.02,r*2+.09),.1,paint,[2.8,.2,1.2]);ball(g,V(xr-.08,r*2+.07),.1,paint,[2.6,.2,1.1])}
  if(d.b=="supermoto")for(const x of[xr,xf])rod(g,V(x,r,-.27),V(x,r,.27),.03,chrome);
+ // brake calipers, levers and cables
+ for(const x of[xr,xf]){box(g,V(x+r*.3,r+.02,.13),.08,.13,.06,mat(d.c,{metalness:.5,roughness:.3}),[0,0,.3])}
+ for(const s of[-1,1]){tube(g,[V(H.x,H.y,s*.21),V(H.x+.06,H.y-.01,s*.25),V(H.x+.05,H.y-.02,s*.32)],.008,chrome);
+  tube(g,[V(H.x,H.y,s*.2),V(H.x+.16,H.y-.06,s*.1),V(head.x+.09,head.y-.1,s*.11),V(xf-(xf-head.x)*.3,r+.16,s*.12)],.006,black)}
+ // radiator, engine bolts
+ if(!o.electric&&d.b!="steam"&&d.b!="bobber"){box(g,V(.3,.62),.06,.24,.26,black,[0,0,-.25]);for(let i=0;i<9;i++)box(g,V(.334+i*.0055-.022,.53+i*.023),.006,.006,.25,metal('#8d939e'),[0,0,-.25])}
+ for(const s of[-1,1])for(let i=0;i<6&&detail==1;i++){const a=i*1.047;ball(g,V(-.06+Math.cos(a)*.1,.46+Math.sin(a)*.1,s*.165),.011,metal('#e8eef5'))}
  return{g,wheels,o,r,rr,th,wb,xr,xf,S,H,B,head,paint,black,chrome}}
