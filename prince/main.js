@@ -1,0 +1,32 @@
+// The frame loop; starts the game
+let last=0,spin=.6,time=0;
+// speed meter: add ?fps=1 to the link
+const meter=(()=>{try{if(!/[?&]fps=1/.test(location.search))return null}catch(e){return null}
+ const el=document.createElement('div');el.style.cssText='position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:9;background:#000c;color:#0f0;padding:4px 10px;border-radius:6px;font:700 13px monospace;pointer-events:none;white-space:nowrap';app.append(el);
+ let prev=0,n=0,sum=0,worst=0;return t=>{const d=prev?t-prev:0;prev=t;if(!d||d>1000)return;n++;sum+=d;worst=Math.max(worst,d);
+  if(sum>=1000){el.textContent=`${mode} · ${Math.round(n*1000/sum)} fps · slowest ${Math.round(1000/worst)} · ${ren.info.render.calls} draws · ${Math.round(ren.info.render.triangles/1000)}k tris`;n=sum=worst=0}}})();
+function loop(t){requestAnimationFrame(loop);if(meter)meter(t);const dt=Math.min(.05,(t-last)/1000||0);last=t;
+ if(engGain)engGain.gain.value=mode=='race'?.035:0;
+ if(mode=='menu'){{const side=app.classList.contains('wide');cam.setViewOffset(1000*cam.aspect,1000,side?270*cam.aspect:0,side?0:230,1000*cam.aspect,1000)}spin+=dt*.35;time+=dt;U.uX.value=1e6;preview.anim.pose(time*2);for(const[w,r]of preview.anim.wheels)w.rotation.z-=dt*2/r;
+  const tall=cam.aspect<1,d=tall?6.2:6;cam.position.set(Math.sin(spin)*d,2.1,Math.cos(spin)*d);cam.lookAt(0,tall?-.35:.2,0);ren.render(scene,cam);return}
+ if(mode=='pause'){ren.render(scene,cam);return}
+ cam.clearViewOffset();
+ const tr=TRACKS[trk];
+ // road bends and climbs ahead of you
+ const c=tr.curve*(Math.sin(me.x/170)+Math.sin(me.x/73)*.35),h=tr.hill*Math.sin(me.x/125+1);
+ U.uC.value=c;U.uH.value=h;U.uX.value=me.x;
+ step(dt);
+ if(eng)eng.frequency.value=55+me.v*3.2+(me.v%14)*4;
+ for(const r of racers)animate(r,dt);
+ for(const s of segs)if((s.userData.n+1)*SEG<me.x-14){s.userData.n+=NSEG;s.position.x=s.userData.n*SEG}
+ farG.position.x=me.x;
+ if(snowPts){const p=snowPts.geometry.attributes.position;for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i)-dt*(tr.snow?2.5:.2);if(y<0)y=14;x-=dt*(tr.snow?1:4);if(x<-15)x+=60;p.setXY(i,x,y)}p.needsUpdate=true;snowPts.position.x=me.x}
+ sun.position.set(me.x-8,18,me.z+9);sun.target.position.set(me.x+6,0,me.z);
+ shake=Math.max(0,shake-dt);const sk=shake*.35;
+ const tall=cam.aspect<1,back=(tall?6.4:6)+(me.kind||me.v>me.top+6?.9:0);
+ cam.position.set(me.x-back,(tall?3.6:3)+(me.m.lean.position.y*.6)+rnd(-sk,sk),me.z*.82+rnd(-sk,sk));
+ cam.lookAt(me.x+9,1,me.z*.9);cam.rotation.z+=c*18;
+ hud(dt);ren.render(scene,cam)}
+
+panel();menuScene();requestAnimationFrame(loop);
+window.booted=true;
