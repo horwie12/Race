@@ -14,6 +14,8 @@
  <div class="grid" id="riders"></div>
  <div>Track</div><div class="grid" id="tracks"></div>
  <div>Rivals</div><div class="row" id="diff"></div>
+ <div>Graphics</div><div class="row" id="quality"></div>
+ <div>Weather</div><div class="row" id="weather"></div>
  <input id="nick" maxlength="12" placeholder="Your player name" aria-label="Your player name">
  <div class="bar"><button class="go" id="online">Play online</button><button id="friends">With friends</button><button id="start">Solo race</button><button id="champ">Championship</button></div>
  <div class="card">Touch the buttons to steer, boost, attack, shield and use your ultimate. Keyboard: arrows or A/D steer, W or ↑ boost, S brake, J or Space attack, K shield, L ultimate. Online races hold 6 riders; empty places are filled by computer riders.</div>
@@ -32,13 +34,18 @@
 <script src="data/riders.js"></script>
 <script src="ui/dom.js"></script>
 <script src="render/setup.js"></script>
+<script src="render/atmosphere.js"></script>
 <script src="render/kit.js"></script>
+<script src="render/textures.js"></script>
 <script src="render/motorcycles.js"></script>
 <script src="render/rider-body.js"></script>
 <script src="render/build.js"></script>
 <script src="render/signs.js"></script>
 <script src="render/world.js"></script>
 <script src="render/traffic.js"></script>
+<script src="render/reflect.js"></script>
+<script src="render/post.js"></script>
+<script src="render/weather.js"></script>
 <script src="ui/audio.js"></script>
 <script src="game/state.js"></script>
 <script src="ui/menu.js"></script>
@@ -53,5 +60,6 @@
 <script src="game/modes.js"></script>
 <script src="ui/controls.js"></script>
 <script src="ui/screen.js"></script>
+<script src="ui/quality.js"></script>
 <script src="net/online.js"></script>
 <script src="main.js"></script>

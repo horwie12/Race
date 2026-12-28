@@ -2,6 +2,7 @@
 // ---------- drawing
 function animate(r,dt){const m=r.m,u=m.anim;
  m.root.position.set(r.x,0,r.z);m.root.visible=Math.abs(r.x-me.x)<220&&r.x-me.x>-9;
+ const close=Math.abs(r.x-me.x)<(GFX.tier==2?22:GFX.tier==1?8:.1);if(m.close!==close){m.close=close;m.root.traverse(o=>{if(o.isMesh&&o!==r.ring&&o!==r.bubble)o.castShadow=close})}
  r.anim+=r.v*dt;for(const[w,rad]of u.wheels)w.rotation.z=-r.anim/rad;u.pose(r.anim*.45);
  const t=r.anim*.2;
  for(const f of u.flags){const a=f.geo.attributes.position,b=f.base;for(let i=0;i<a.count;i++){const s=-b[i*3]/f.len,w=Math.sin(t*4-s*7+b[i*3+1]*5)*.1*s;if(f.side)a.setXYZ(i,b[i*3],b[i*3+1]+w,w*.6);else a.setXYZ(i,b[i*3],b[i*3+1]*(1+s*.35),w-s*s*.18)}a.needsUpdate=true}

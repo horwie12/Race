@@ -1,21 +1,14 @@
 // Starting a race and the running order
 function startRace(info){
- audio();mode='race';net=info?net:null;if(info){trk=info.track;sel=info.slots[info.you].char}const tr=TRACKS[trk];baseScene(tr);
+ audio();mode='race';net=info?net:null;if(info){trk=info.track;sel=info.slots[info.you].char}const tr=TRACKS[trk];baseScene(tr,isWet(tr));
  const rand=seeded(info?info.seed:Math.random()*1e9|0),lv=info?1:level;
  $('menu').hidden=true;$('over').hidden=true;$('hud').hidden=false;
- const tex=(c,draw)=>{const t=canvas(512,512,draw);t.wrapS=t.wrapT=T.RepeatWrapping;return t};
- const rt=tex(0,(g,w,h)=>{g.fillStyle=tr.road;g.fillRect(0,0,w,h);for(let i=0;i<14000;i++){const v=Math.random()<.5?0:255;g.fillStyle=`rgba(${v},${v},${v},${Math.random()*.12})`;g.fillRect(rnd(0,w),rnd(0,h),2,2)}
-   const line=(z,c,dash)=>{g.fillStyle=c;const y=(z+7.5)/15*h;if(dash)for(let x=0;x<w;x+=128)g.fillRect(x,y-3,70,6);else g.fillRect(0,y-3,w,6)};
-   line(-7.1,'#eee');line(7.1,'#eee');line(-.18,'#ffc21a');line(.18,'#ffc21a');line(-3.5,'#eee',1);line(3.5,'#eee',1);
-   if(tr.snow){g.fillStyle='#fff5';for(let i=0;i<500;i++)g.fillRect(rnd(0,w),rnd(0,h),rnd(4,30),2)}});
- rt.repeat.set(3,1);
- const gt=noise(tr.ground,9000,.22,512);gt.repeat.set(6,10);
- groundMat=new T.MeshStandardMaterial({map:gt,roughness:1});roadMat=new T.MeshStandardMaterial({map:rt,roughness:tr.id=='city'?.35:.8,metalness:tr.id=='city'?.3:0,envMap,envMapIntensity:.4});
+ const wet=isWet(tr);makeGround(tr,wet);
  adN=trk;const protos=[];for(let v=0;v<6;v++)protos.push(segment(tr,v));
  segs=[];for(let i=0;i<NSEG;i++){const s=protos[i%6].clone();s.position.x=(i-1)*SEG;s.userData.n=i-1;scene.add(s);segs.push(s)}
  farG=new T.Group();for(let i=0;i<22;i++){const z=-260+i*25+rnd(-8,8),h=tr.cap?rnd(45,95):rnd(14,45),x=rnd(270,330),m=new T.MeshBasicMaterial({color:col(tr.far),fog:false});
    if(tr.id=='city'||tr.id=='highway')add(farG,new T.BoxGeometry(12,h*1.3,16),m,V(x,h*.5,z));else{add(farG,new T.ConeGeometry(h*.8,h,tr.id=='desert'?4:7,1),m,V(x,h/2-6,z));if(tr.cap)add(farG,new T.ConeGeometry(h*.25,h*.31,7,1),new T.MeshBasicMaterial({color:col('#f4f8ff'),fog:false}),V(x-.5,h*.85-6,z))}}
- scene.add(farG);
+ scene.add(farG);setRain(wet);
  snowPts=null;if(tr.snow||tr.id=='desert'||tr.id=='woods'){const n=700,p=new Float32Array(n*3);for(let i=0;i<n;i++)p.set([rnd(-15,45),rnd(0,14),rnd(-18,18)],i*3);const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));snowPts=new T.Points(g,new T.PointsMaterial({color:col(tr.snow?'#ffffff':tr.id=='woods'?'#d8ff9a':'#f0c890'),size:tr.snow?.14:.07,transparent:true,opacity:.8}));snowPts.frustumCulled=false;scene.add(snowPts)}
  const GRID=[[6,-1.75],[6,5.25],[3,-5.25],[-4,-1.75],[-4,5.25],[0,1.75]];
  if(info){racers=info.slots.map(s=>{const r=newRacer(s.char,GRID[s.slot][0],GRID[s.slot][1],s.slot==info.you,s.name);r.slot=s.slot;r.human=!s.bot;r.mine=s.slot==info.you||(s.bot&&info.host==info.you);return r});me=racers[info.you];net.host=info.host;net.me=info.you}
