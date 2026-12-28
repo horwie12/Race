@@ -2,7 +2,7 @@
 // ---------- drawing
 function animate(r,dt){const m=r.m,u=m.anim;
  m.root.position.set(r.x,0,r.z);m.root.visible=Math.abs(r.x-me.x)<220&&r.x-me.x>-9;
- const close=Math.abs(r.x-me.x)<(GFX.tier==2?22:GFX.tier==1?8:.1);if(m.close!==close){m.close=close;m.root.traverse(o=>{if(o.isMesh&&o!==r.ring&&o!==r.bubble)o.castShadow=close})}
+ const close=Math.abs(r.x-me.x)<(GFX.tier==2?22:GFX.tier==1?8:.1);if(m.close!==close){m.close=close;m.root.traverse(o=>{if(o.isMesh&&o!==r.ring&&o!==r.bubble&&o.material.blending!==T.AdditiveBlending)o.castShadow=close})}
  r.anim+=r.v*dt;for(const[w,rad]of u.wheels)w.rotation.z=-r.anim/rad;
  const t01=r.swing>0?1-r.swing/.42:0,strike=r.swing>0&&r.fall<=0?{side:Math.sign(r.side2||1),kick:Math.abs(r.side2||1)>1,k:Math.min(1,Math.sin(t01*3.1416)*1.5)}:null;
  if(strike||m.struck){u.pose(strike);m.struck=!!strike}
@@ -23,6 +23,9 @@ function animate(r,dt){const m=r.m,u=m.anim;
  else{if(r.swing>0){const k=strike.k,s=strike.side;m.piv.rotation.x=s*(strike.kick?-.22:.32)*k;m.piv.position.z+=s*.1*k}
   else if(r.wind>0){m.piv.rotation.x=Math.sin(r.wind*40)*.12}
   if(r.kind=='jump')m.lean.position.y+=Math.sin(Math.max(0,r.ultT)/2.4*3.1416)*4.5}
+ if(r.fall<=0){const l=r.lean||0;m.piv.rotation.x+=l*.2;m.piv.position.z+=Math.sin(l)*.12;m.lean.rotation.y=-Math.atan2(r.vz||0,Math.max(14,r.v))*.55;m.lean.position.y+=Math.sin(r.anim*2.3)*.006*Math.min(1,r.v/20)}else m.lean.rotation.y=0;
+ if(r.trail)r.trail.visible=r.v>8&&r.fall<=0;
+ const lit=Math.abs(r.x-me.x)<45;if(r.pools)for(const q of r.pools)q.visible=lit;
  r.bubble.visible=r.shT>0;r.bubble.rotation.y+=dt*3;
  r.ringT=Math.max(0,(r.ringT||0)-dt);r.ring.visible=r.ringT>0||r.wind>0||!!r.kind;
  r.ring.scale.setScalar(r.ringT>0?1+(1-r.ringT/.8)*9:1);r.ring.material.opacity=r.kind=='ghost'?.4:r.ringT>0?r.ringT:.9;
