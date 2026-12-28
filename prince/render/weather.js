@@ -1,7 +1,7 @@
 // Rain: falling streaks and wet roads
 let weather=0,rain=null; // 0 auto, 1 rain, 2 clear
 try{weather=+localStorage.getItem('weather')||0}catch(e){}
-const isWet=tr=>!tr.snow&&tr.id!=='desert'&&(weather===1||(weather===0&&(tr.id==='city'||tr.id==='highway')));
+const isWet=tr=>!tr.snow&&!tr.lush&&tr.id!=='desert'&&(weather===1||(weather===0&&(tr.id==='city'||tr.id==='highway')));
 const mixHex=(a,b,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-k)+parseInt(b.substr(i,2),16)*k).toString(16).padStart(2,'0')).join('');
 function setRain(on){
  GFX.rain.value=on?1:0;rain=null;if(!on||!GFX.on)return;
@@ -16,6 +16,7 @@ function weatherStep(t){U.uTime.value=(t/1000)%3600;if(rain)rain.material.unifor
 function makeGround(tr,wet){
  for(const m of[groundMat,roadMat])if(m)for(const t of[m.map,m.normalMap,m.roughnessMap])t&&t.dispose&&t.dispose();
  const g=groundMaps(tr,wet),r=roadMaps(tr,wet);
+ if(tr.lush){g.map=lushGround();Object.assign(r,lushRoad())}
  groundMat=new T.MeshStandardMaterial({map:g.map,normalMap:g.normal,roughness:wet?.7:1});
  roadMat=new T.MeshStandardMaterial({map:r.map,normalMap:r.normal,roughnessMap:r.roughness,roughness:1,metalness:wet?.15:0,envMap,envMapIntensity:wet?1.4:.3});
  reflective(roadMat,wet?1:.001);REF.wet.value=wet?1:0;REF.hide.push(roadMat)}

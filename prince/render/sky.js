@@ -3,9 +3,9 @@ const SKY={mesh:null,env:null};
 function skyMaterial(tr,wet,top,low){
  const night=tr.id==='city';
  return new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,
-  uniforms:{top:{value:col(top)},low:{value:col(low)},sunDir:U.uSunDir,sunCol:{value:col(wet?'#8d98ad':tr.sun)},cover:{value:wet?.95:{snow:.75,woods:.5,desert:.12,mountain:.4}[tr.id]||.45},sunPower:{value:wet?.6:night?4:14},stars:{value:night?1:0},uTime:U.uTime},
+  uniforms:{top:{value:col(top)},low:{value:col(low)},sunDir:U.uSunDir,sunCol:{value:col(wet?'#8d98ad':tr.sun)},cover:{value:wet?.95:{snow:.75,woods:.6,desert:.12,mountain:.4}[tr.id]||.45},sunPower:{value:wet?.6:night?4:14},stars:{value:night?1:0},puffy:{value:tr.lush?1:0},uTime:U.uTime},
   vertexShader:'varying vec3 vDir;void main(){vDir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`varying vec3 vDir;uniform vec3 top,low,sunDir,sunCol;uniform float cover,sunPower,stars,uTime;
+  fragmentShader:`varying vec3 vDir;uniform vec3 top,low,sunDir,sunCol;uniform float cover,sunPower,stars,uTime,puffy;
   float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
   float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=p*2.03+17.;a*=.5;}return v;}
@@ -17,6 +17,11 @@ function skyMaterial(tr,wet,top,low){
    float cl=smoothstep(1.-cover*.85,1.25-cover*.6,fbm(p))*smoothstep(.0,.12,d.y);
    float lit=fbm(p+sunDir.xz*.18);
    vec3 cc=mix(low*1.25+sunCol*.35,top*.55+vec3(.08),smoothstep(.35,.75,lit))+sunCol*pow(s,8.)*.6;
+   if(puffy>.5){
+    // heaped white clouds with blue-grey bellies
+    vec2 q=d.xz/(up+.16)*1.7+vec2(uTime*.004,3.);float body=fbm(q)+fbm(q*3.1)*.22;
+    cl=smoothstep(.67,.8,body)*smoothstep(.02,.14,d.y);
+    cc=mix(vec3(1.05,1.01,.95),vec3(.42,.52,.72),smoothstep(.68,.92,fbm(q+sunDir.xz*-.12)+fbm(q*3.1)*.22));}
    c=mix(c,cc,cl);
    if(stars>.5){vec2 q=d.xz/(up+.3)*190.;float st=step(.996,h(floor(q)))*smoothstep(.5,.1,length(fract(q)-.5));c+=vec3(st*1.6)*(1.-cl)*smoothstep(.12,.4,d.y);}
    if(d.y<0.)c=mix(low,low*.45,smoothstep(0.,-.3,d.y));

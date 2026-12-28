@@ -12,6 +12,10 @@ function segment(tr,v){
  const billboard=(x,z,y=4.4)=>{for(const dx of[-1.8,1.8])cyl(x,y/2,z+dx*.35,.09,.12,y,metal('#666c76',.5));const p=add(g,new T.PlaneGeometry(6,2.3),ad('board',2.6),V(x,y+.9,z),[0,-1.5708+(z>0?-.35:.35),0]);p.castShadow=false;bx(x+.12,y+.9,z,.12,2.5,.2,mat('#222'))};
  const lamp=(x,s)=>{cyl(x,3,s*8.4,.07,.11,6,metal('#777d88',.5));bx(x,5.95,s*7.6,.12,.1,1.7,metal('#777d88',.5));bx(x,5.85,s*6.9,.35,.12,.5,glowM('#ffe2a8'));add(g,new T.PlaneGeometry(1.7,1.1),lightMat('#ffd58a',.75),V(x-.2,5.8,s*6.9),[0,-1.5708,0]);add(g,new T.PlaneGeometry(4.5,3),lightMat('#ffcf80',.2),V(x,.04,s*5.9),[-1.5708,0,0]);if(id=='city'||id=='highway')add(g,new T.CylinderGeometry(.14,1.9,5.7,20,1,true),shaftM,V(x,2.95,s*6.9))};
  const house=(x,z,w,h,dp,c,roof)=>{bx(x,h/2,z,w,h,dp,mat(c));const r=add(g,new T.CylinderGeometry(0,Math.max(w,dp)*.78,h*.55,4),mat(roof),V(x,h+h*.27,z),[0,.785,0]);const s=Math.sign(z);for(const dx of[-w*.28,w*.28])bx(x+dx,h*.55,z-s*(dp/2+.02),.8,.8,.06,glowM('#ffd27a'));bx(x,.75,z-s*(dp/2+.03),.8,1.5,.06,mat('#3a2416'));const p=add(g,new T.PlaneGeometry(w*.8,.75),ad('banner',Math.round(w*.8/.75)),V(x,h-.45,z-s*(dp/2+.08)),[0,s>0?3.1416:0,0])};
+ // the countryside builds its own roadside
+ if(tr.lush){countryside(g,v,bx,billboard);for(let x=2;x<SEG;x+=4)for(const z of[-3.5,3.5])bx(x+1,.015,z,.14,.03,.1,glowM('#ffdf9a'));
+  if(v==4){for(const s of[-1,1])cyl(2,3.4,s*8.3,.18,.18,6.8,metal('#c9ced6'));add(g,new T.PlaneGeometry(16.6,2),sign(0,'banner','',8.5),V(2,6.4,0),[0,-1.5708,0])}
+  merge(g);g.children.forEach(c=>c.castShadow=false);return g}
  both(s=>{bx(SEG/2,.04,s*7.8,SEG,.12,.6,mat(id=='city'?'#9a9ca2':'#b8b4a8'))});
  // kerb stripes, reflector posts, cat's eyes, pebbles and grass
  both(s=>{for(let x=0;x<SEG;x+=2)bx(x+.5,.11,s*7.8,1,.04,.62,mat(x%4?'#d9d6cc':(id=='snow'?'#2f62b8':'#c4202c')));
