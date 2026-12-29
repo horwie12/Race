@@ -75,5 +75,7 @@ function makeCar(type,color){const g=new T.Group(),paint=carPaint(color),
 // ---------- shared materials
 const carProtos=[['sedan','#c22a2a'],['sedan','#e8e8ec'],['sedan','#1d4fa0'],['suv','#22262c'],['suv','#d9962a'],['suv','#3f8f6a'],['truck','#1f5fb0'],['truck','#b33a22'],['bus','#ffc21a'],['bus','#1c8c7a']].map(a=>makeCar(...a));
 // far cars are not drawn, and only close ones need turning wheels
-function spinCars(dt){for(const c of cars){const far=c.g.position.x-me.x;c.g.visible=far<(GFX.tier==2?170:130);
+function spinCars(dt){for(const c of cars){const far=c.g.position.x-me.x;c.g.visible=far>-16&&far<(GFX.tier==2?170:130);
+ // distant cars drop their turning rims, and only near ones throw shadows
+ const near=far<60,shade=far<32;if(c.near!==near||c.shade!==shade){c.near=near;c.shade=shade;for(const o of c.g.children){if(o.userData.axle)o.visible=near;else if(o.isMesh&&o.material.isMeshPhysicalMaterial)o.castShadow=shade}}
  if(far<70&&count<=0&&freeze<=0)for(const o of c.g.children)if(o.userData.axle)o.rotation.z-=Math.abs(c.v||(c.dir>0?17:14))*dt/.42}}

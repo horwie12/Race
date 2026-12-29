@@ -3,7 +3,7 @@ const REF={tex:{value:null},matrix:{value:new T.Matrix4()},wet:{value:0},on:{val
 function reflective(m,strength){
  m.onBeforeCompile=function(s){T.Material.prototype.onBeforeCompile.call(this,s);
   Object.assign(s.uniforms,{uRef:REF.tex,uRefM:REF.matrix,uWet:{value:strength},uRefOn:REF.on,uTime:U.uTime});
-  s.vertexShader='varying vec3 vRW;varying vec2 vRP;\n'+s.vertexShader.replace('gl_Position=projectionMatrix*mvPosition;','gl_Position=projectionMatrix*mvPosition;vRW=wp.xyz;vRP=(modelMatrix*vec4(transformed,1.0)).xz;');
+  s.vertexShader='varying vec3 vRW;varying vec2 vRP;\n'+s.vertexShader.replace('gl_Position=projectionMatrix*mvPosition;','gl_Position=projectionMatrix*mvPosition;vRW=wp.xyz;\n#ifdef USE_INSTANCING\nvRP=(modelMatrix*instanceMatrix*vec4(transformed,1.0)).xz;\n#else\nvRP=(modelMatrix*vec4(transformed,1.0)).xz;\n#endif\n');
   s.fragmentShader=`varying vec3 vRW;varying vec2 vRP;float puddle=0.;uniform sampler2D uRef;uniform mat4 uRefM;uniform float uWet;uniform float uRefOn;
   float rHash(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23)))*43758.55);}
   float rNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rHash(i),rHash(i+vec2(1,0)),f.x),mix(rHash(i+vec2(0,1)),rHash(i+vec2(1,1)),f.x),f.y);}
@@ -43,7 +43,9 @@ function drawReflection(scale){
  REF.matrix.value.set(.5,0,0,.5, 0,.5,0,.5, 0,0,.5,.5, 0,0,0,1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
  const skip=REF.hide.slice();
  // the mirror only needs what is close
- if(mode!=='menu'){for(const s of segs)if(s.position.x-me.x>(GFX.tier==2?140:90))skip.push(s);for(const r of racers)if(r!==me&&(GFX.tier<2||Math.abs(r.x-me.x)>12))skip.push(r.m.root)}
+ if(mode!=='menu'){for(const s of segs)if(s.position.x-me.x>(GFX.tier==2?140:90))skip.push(s);for(const r of racers)if(r!==me&&(GFX.tier<2||Math.abs(r.x-me.x)>12))skip.push(r.m.root);
+  // a car this far off would mirror beyond where reflections fade out
+  for(const c of cars)if(c.g.position.x-me.x>(GFX.tier==2?110:75))skip.push(c.g)}
  REF.on.value=0;const shown=skip.map(o=>o.visible);for(const o of skip)o.visible=false;
  ren.shadowMap.autoUpdate=false;ren.setRenderTarget(REF.target);ren.clear();ren.render(scene,c);ren.setRenderTarget(null);ren.shadowMap.autoUpdate=true;
  skip.forEach((o,i)=>o.visible=shown[i]);REF.on.value=1}

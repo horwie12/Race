@@ -1,5 +1,5 @@
 // Sky, lights and the menu showroom
-function clear(){REF.hide.length=0;REF.wet.value=0;REF.on.value=0;if(!scene)return;const keep=new Set();carProtos.forEach(c=>c.traverse(o=>o.geometry&&keep.add(o.geometry)));scene.traverse(o=>{if(o.geometry&&!keep.has(o.geometry))o.geometry.dispose()});scene.background&&scene.background.dispose&&scene.background.dispose()}
+function clear(){REF.hide.length=0;REF.wet.value=0;REF.on.value=0;if(!scene)return;const keep=new Set();carProtos.forEach(c=>c.traverse(o=>o.geometry&&keep.add(o.geometry)));scene.traverse(o=>{if(o.geometry&&!keep.has(o.geometry))o.geometry.dispose();if(o.isInstancedMesh)o.dispose()});scene.background&&scene.background.dispose&&scene.background.dispose()}
 function baseScene(tr,wet){
  clear();scene=new T.Scene();
  const sky=wet?tr.sky.map((c,i)=>mixHex(c,i?'#5d6478':'#141a2b',.4)):tr.sky;
