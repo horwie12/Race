@@ -4,6 +4,8 @@ function animate(r,dt){const m=r.m,u=m.anim;
  m.root.position.set(r.x,0,r.z);m.root.visible=Math.abs(r.x-me.x)<220&&r.x-me.x>-9;
  const close=Math.abs(r.x-me.x)<(GFX.tier==2?22:GFX.tier==1?8:.1);if(m.close!==close){m.close=close;m.root.traverse(o=>{if(o.isMesh&&o!==r.ring&&o!==r.bubble&&o.material.blending!==T.AdditiveBlending)o.castShadow=close})}
  r.anim+=r.v*dt;for(const[w,rad]of u.wheels)w.rotation.z=-r.anim/rad;
+ // the bars and front wheel follow the steering
+ m.steer=(m.steer||0)+((r.fall>0?0:Math.max(-.13,Math.min(.13,-(r.vz||0)*.022)))-(m.steer||0))*Math.min(1,dt*10);u.front.quaternion.setFromAxisAngle(u.axis,m.steer);
  const t01=r.swing>0?1-r.swing/.42:0,strike=r.swing>0&&r.fall<=0?{side:Math.sign(r.side2||1),kick:Math.abs(r.side2||1)>1,k:Math.min(1,Math.sin(t01*3.1416)*1.5)}:null;
  if(strike||m.struck){u.pose(strike);m.struck=!!strike;u.rest.visible=!strike;for(const o of u.moving)o.visible=!!strike}
  const t=r.anim*.2;
