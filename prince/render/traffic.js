@@ -10,10 +10,12 @@ function makeCar(type,color){const g=new T.Group(),paint=carPaint(color),
  const L={sedan:4.2,suv:4.3,truck:7,bus:8.5}[type],W=type=='truck'||type=='bus'?2.3:1.95,h=L/2,big=type=='truck'||type=='bus';
  const axles=big?[-h+1.1,-h+2.3,h-1.2]:[-h+.8,h-.8],R=.42;
  // a side outline pushed across the car with chamfered edges; "arches" cuts the wheel wells out of its lower edge
- const side=(pts,w,m,bev,arches)=>{const s=new T.Shape();s.moveTo(...pts[0]);
+ const toward=(a,b,d)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,k=Math.min(d,l*.45)/l;return[a[0]+dx*k,a[1]+dy*k]};
+ const side=(pts,w,m,bev,arches)=>{const s=new T.Shape(),round=bev>.08?.26:.16;s.moveTo(...toward(pts[0],pts[1],round));
    if(arches){const y=pts[0][1],spots=arches.filter(x=>x>pts[0][0]&&x<pts[1][0]);for(const x of spots){s.lineTo(x-.52,y);s.absarc(x,y,.52,Math.PI,0,true)}}
-   for(const p of pts.slice(1))s.lineTo(...p);
-   const geo=new T.ExtrudeGeometry(s,{depth:w-bev*2,bevelEnabled:true,bevelSize:bev,bevelThickness:bev,bevelSegments:3,curveSegments:10});geo.translate(0,0,-(w-bev*2)/2);return add(g,geo,m)};
+   // every corner of the outline is rounded off
+   for(let i=1;i<=pts.length;i++){const p=pts[i%pts.length];s.lineTo(...toward(p,pts[i-1],round));s.quadraticCurveTo(...p,...toward(p,pts[(i+1)%pts.length],round))}
+   const geo=new T.ExtrudeGeometry(s,{depth:w-bev*2,bevelEnabled:true,bevelSize:bev,bevelThickness:bev,bevelSegments:4,curveSegments:5});geo.translate(0,0,-(w-bev*2)/2);return add(g,geo,m)};
  const both=f=>{for(const s of[-1,1])f(s)};
  const person=(x,y,z)=>{box(g,V(x-.06,y,z),.14,.42,.4,seat);ball(g,V(x,y+.34,z),.13,seat)};
  if(type=='sedan'){side([[-h,.4],[h,.4],[h,.72],[h-.25,.84],[h-1.15,.98],[-h+.55,1.02],[-h,.92]],W,paint,.1,axles);
