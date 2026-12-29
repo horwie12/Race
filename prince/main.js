@@ -19,7 +19,7 @@ function loop(t){requestAnimationFrame(loop);if(meter)meter(t);const dt=Math.max
  step(dt);spinCars(dt);
  for(const r of racers)animate(r,dt);
  fxStep(dt);
- for(const s of segs)if((s.userData.n+1)*SEG<me.x-14){s.userData.n+=NSEG;s.position.x=s.userData.n*SEG}
+ {let moved=false;for(const s of segs)if((s.userData.n+1)*SEG<me.x-14){s.userData.n+=NSEG;s.position.x=s.userData.n*SEG;moved=true}if(moved)moveStrips()}
  farG.position.x=me.x;
  for(const s of segs)s.visible=s.position.x-me.x<(GFX.tier==2?330:250);
  if(SKY.mesh)SKY.mesh.position.copy(cam.position);

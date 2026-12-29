@@ -5,7 +5,7 @@ function animate(r,dt){const m=r.m,u=m.anim;
  const close=Math.abs(r.x-me.x)<(GFX.tier==2?22:GFX.tier==1?8:.1);if(m.close!==close){m.close=close;m.root.traverse(o=>{if(o.isMesh&&o!==r.ring&&o!==r.bubble&&o.material.blending!==T.AdditiveBlending)o.castShadow=close})}
  r.anim+=r.v*dt;for(const[w,rad]of u.wheels)w.rotation.z=-r.anim/rad;
  const t01=r.swing>0?1-r.swing/.42:0,strike=r.swing>0&&r.fall<=0?{side:Math.sign(r.side2||1),kick:Math.abs(r.side2||1)>1,k:Math.min(1,Math.sin(t01*3.1416)*1.5)}:null;
- if(strike||m.struck){u.pose(strike);m.struck=!!strike}
+ if(strike||m.struck){u.pose(strike);m.struck=!!strike;u.rest.visible=!strike;for(const o of u.moving)o.visible=!!strike}
  const t=r.anim*.2;
  for(const f of u.flags){const a=f.geo.attributes.position,b=f.base;for(let i=0;i<a.count;i++){const s=-b[i*3]/f.len,w=Math.sin(t*4-s*7+b[i*3+1]*5)*.1*s;if(f.side)a.setXYZ(i,b[i*3],b[i*3+1]+w,w*.6);else a.setXYZ(i,b[i*3],b[i*3+1]*(1+s*.35),w-s*s*.18)}a.needsUpdate=true}
  m.piv.position.copy(m.hip);m.piv.rotation.set(0,0,0);m.bike.position.set(0,0,0);m.bike.rotation.set(0,0,0);

@@ -2,8 +2,6 @@
 const SEG=48,NSEG=9;
 function segment(tr,v){
  const g=new T.Group(),id=tr.id;
- const gm=add(g,new T.PlaneGeometry(90,SEG,30,12),null,V(SEG/2,-.06),[-1.5708,0,1.5708]);gm.material=groundMat;gm.castShadow=false;
- const rm=add(g,new T.PlaneGeometry(SEG,15,24,1),roadMat,V(SEG/2,0),[-1.5708,0,0]);rm.castShadow=false;
  const cyl=(x,y,z,a,b,h,m,s=8)=>add(g,new T.CylinderGeometry(a,b,h,s),m,V(x,y,z));
  const bx=(x,y,z,w,h,d,m)=>add(g,new T.BoxGeometry(w,h,d,Math.max(1,Math.ceil(w/4)),1,Math.max(1,Math.ceil(d/3))),m,V(x,y,z));
  const both=f=>{for(const s of[-1,1])f(s)};

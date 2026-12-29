@@ -8,7 +8,7 @@ function startRace(info){
  segs=[];for(let i=0;i<NSEG;i++){const s=protos[i%6].clone();s.position.x=(i-1)*SEG;s.userData.n=i-1;scene.add(s);segs.push(s)}
  farG=new T.Group();if(tr.id=='woods'||tr.id=='mountain')rollingHills(farG);if(tr.id!='woods')for(let i=0;i<22;i++){const z=-260+i*25+rnd(-8,8),h=tr.cap?rnd(45,95):rnd(14,45),x=rnd(270,330),m=new T.MeshBasicMaterial({color:col(tr.far),fog:false});
    if(tr.id=='city'||tr.id=='highway')add(farG,new T.BoxGeometry(12,h*1.3,16),m,V(x,h*.5,z));else mountain(farG,x,z,h,tr.far,tr.cap,tr.id=='desert'?9:22)}
- scene.add(farG);setRain(wet);
+ farG=mergeFar(farG);scene.add(farG);makeStrips();setRain(wet);
  U.uSnow.value=tr.snow?1:0;setParticles(tr);
  const GRID=[[6,-1.75],[6,5.25],[3,-5.25],[-4,-1.75],[-4,5.25],[0,1.75]];
  let mine='';try{mine=$('nick').value}catch(e){}
@@ -25,7 +25,7 @@ function startRace(info){
    if(type=='boost'){const s=new T.Shape();[[.1,.7],[-.4,-.05],[-.05,-.05],[-.15,-.7],[.4,.1],[.05,.1]].forEach((p,i)=>i?s.lineTo(...p):s.moveTo(...p));const m=add(g,new T.ExtrudeGeometry(s,{depth:.18,bevelEnabled:false}),boltM);m.rotation.y=1.5708}
    else{add(g,new T.OctahedronGeometry(.45),shieldM);add(g,new T.TorusGeometry(.7,.06,8,28),shieldM,null,[0,1.5708,0])}
    add(g,new T.PlaneGeometry(2.4,2.4),lightMat(type=='boost'?'#ffb21a':'#38c8ff',.45),null,[0,-1.5708,0])
-   g.position.set(x,1,z);scene.add(g);picks.push({g,x,z,type,off:0})}
+   merge(g);g.position.set(x,1,z);scene.add(g);picks.push({g,x,z,type,off:0})}
  clock=0;count=3.9;freeze=0;shake=0;goAt=performance.now()+3900;sendT=0;useEnv(skyLight(tr,wet,wet?mixHex(tr.sky[0],'#141a2b',.4):tr.sky[0],wet?mixHex(tr.sky[1],'#5d6478',.35):tr.sky[1]));
  say(tr.name+(champ?' · round '+(champ.round+1)+' of 6':''),'#ffc21a',3)}
 const ORD=['st','nd','rd','th','th','th'];
