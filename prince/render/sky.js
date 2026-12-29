@@ -3,7 +3,7 @@ const SKY={mesh:null,env:null};
 function skyMaterial(tr,wet,top,low){
  const night=tr.id==='city';
  return new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,
-  uniforms:{top:{value:col(top)},low:{value:col(low)},sunDir:U.uSunDir,sunCol:{value:col(wet?'#8d98ad':tr.sun)},cover:{value:wet?.95:{snow:.75,woods:.6,desert:.12,mountain:.4}[tr.id]||.45},sunPower:{value:wet?.6:night?4:14},stars:{value:night?1:0},puffy:{value:tr.lush?1:0},uTime:U.uTime},
+  uniforms:{top:{value:col(top)},low:{value:col(low)},sunDir:U.uSunDir,sunCol:{value:col(wet?'#8d98ad':tr.sun)},cover:{value:wet?.95:{snow:.75,woods:.6,desert:.12,mountain:.4}[tr.id]||.45},sunPower:{value:wet?.6:night?4:14},stars:{value:night?1:0},puffy:{value:tr.lush&&!wet?1:0},uTime:U.uTime},
   vertexShader:'varying vec3 vDir;void main(){vDir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`varying vec3 vDir;uniform vec3 top,low,sunDir,sunCol;uniform float cover,sunPower,stars,uTime,puffy;
   float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}

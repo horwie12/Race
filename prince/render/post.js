@@ -2,12 +2,12 @@
 const GFX={on:typeof T.REVISION==='string'&&!!ren.capabilities.isWebGL2,tier:2,rain:{value:0},boost:0};
 // per track: shadow tint, highlight tint, saturation, contrast, exposure, mist
 const LOOK={
- mountain:{lo:[.95,1.0,1.08],hi:[1.04,1.01,.96],sat:1.08,con:1.07,exp:1.0, mist:.008},
+ mountain:{lo:[.98,1.01,1.07],hi:[1.05,1.02,.95],sat:1.03,con:.99,exp:.98,mist:.008},
  snow:    {lo:[.93,1.0,1.1], hi:[1.0,1.01,1.03],sat:.94, con:1.05,exp:.8,  mist:.012},
  highway: {lo:[.94,.96,1.12],hi:[1.1,1.0,.9],   sat:1.12,con:1.1, exp:1.22,mist:.007},
  city:    {lo:[.92,.94,1.18],hi:[1.1,.97,.98],  sat:1.18,con:1.12,exp:1.3, mist:.01},
  woods:   {lo:[1.0,1.02,1.06],hi:[1.06,1.02,.93],sat:1.02,con:.97,exp:.98,mist:.006},
- desert:  {lo:[1.04,.96,.96],hi:[1.08,1.01,.88],sat:1.1, con:1.08,exp:.95, mist:.005}};
+ desert:  {lo:[1.0,1.0,1.02],hi:[1.06,1.0,.92],sat:1.04,con:1.0,exp:.88,mist:.005}};
 const quadCam=new T.OrthographicCamera(-1,1,1,-1,0,1),quadScene=new T.Scene();
 const quad=new T.Mesh(new T.PlaneGeometry(2,2),null);quad.frustumCulled=false;quadScene.add(quad);
 const VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
