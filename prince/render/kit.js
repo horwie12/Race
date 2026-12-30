@@ -11,7 +11,7 @@ function noise(base,n,spread,size=256){const c=document.createElement('canvas');
 const weave=noise('#808080',9000,.6);weave.repeat.set(3,3);
 const matCache=new Map();const mat=(c,o={})=>{const k=c+JSON.stringify(Object.entries(o).map(([n,v])=>[n,v&&v.isTexture?v.uuid:v&&v.isColor?v.getHexString():v]));let m=matCache.get(k);if(!m){m=new T.MeshStandardMaterial({color:col(c),roughness:.6,metalness:0,envMap,...o});matCache.set(k,m)}return m};
 const metal=(c,r=.28)=>mat(c,{metalness:.95,roughness:Math.min(1,r*1.35),roughnessMap:brushed});
-const cloth=c=>mat(c,{roughness:.85,bumpMap:weave,bumpScale:.012,envMapIntensity:.5});
+const cloth=c=>mat(c,{roughness:.85,bumpMap:weave,bumpScale:.006,envMapIntensity:.5});
 const glowM=c=>mat(c,{emissive:col(c),emissiveIntensity:2.6});
 // fewer faces for models seen from the race camera (1 in the showroom)
 let detail=1;

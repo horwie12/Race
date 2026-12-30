@@ -33,4 +33,6 @@ function menuScene(){
  REF.wet.value=1;REF.hide.push(floor);
  add(scene,new T.TorusGeometry(2,.03,8,96),glowM((on==2?D[myBike]:D[sel]).c),V(0,.02),[1.5708,0,0]);
  for(let i=0;i<4;i++){const a=i*1.57+.8;add(scene,new T.PlaneGeometry(3,1.15),ADS[i](),V(Math.cos(a)*6,2.4,Math.sin(a)*6),[0,-a-1.5708,0])}
- contact(scene,2.6,1.1);sun.position.set(3,6,4);setRain(wet);useEnv(envMap)}
+ contact(scene,2.6,1.1);sun.position.set(3,6,4);
+ // portrait lights: a soft one from the front so faces read, and a cool rim from behind
+ const key=new T.DirectionalLight(col('#fff4ea'),on==1?.6:.3);key.position.set(5,2.2,1.6);const rim=new T.DirectionalLight(col('#8fb4ff'),.5);rim.position.set(-4,3,-3);scene.add(key,rim);setRain(wet);useEnv(envMap)}

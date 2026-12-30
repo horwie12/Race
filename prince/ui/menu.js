@@ -1,6 +1,6 @@
 // The menu, one step at a time: home, rider, bike, city, race type
 const STEPS=['pHome','pRider','pBike','pCity','pMode'],NEXT=['Start','Next','Next','Next',''];
-let page=0;
+let page=0,closeUp=false;
 const recall=(k,max)=>{try{const v=+localStorage.getItem(k);return Number.isInteger(v)&&v>=0&&v<max?v:0}catch(e){return 0}};
 const remember=()=>{try{if(owns('rider',sel))localStorage.setItem('rider',sel);if(owns('bike',myBike))localStorage.setItem('bike',myBike);localStorage.setItem('track',trk)}catch(e){}};
 sel=recall('rider',D.length);myBike=recall('bike',D.length);if(!owns('rider',sel))sel=0;if(!owns('bike',myBike))myBike=0;trk=recall('track',TRACKS.length);
@@ -15,7 +15,7 @@ function panel(){const d=D[sel],b=D[myBike];
  $('back').hidden=page==0;$('forward').hidden=page==4;$('forward').textContent=NEXT[page];
  $('prev').hidden=$('nextOne').hidden=page!=1&&page!=2;shopPanel()}
 function choose(){remember();panel();menuScene()}
-function goStep(n){sure='';if(n>2){if(!owns('rider',sel))n=1;else if(!owns('bike',myBike))n=2}page=Math.max(0,Math.min(STEPS.length-1,n));panel();menuScene();$('steps').scrollTop=0}
+function goStep(n){sure='';closeUp=false;if(n>2){if(!owns('rider',sel))n=1;else if(!owns('bike',myBike))n=2}page=Math.max(0,Math.min(STEPS.length-1,n));panel();menuScene();$('steps').scrollTop=0}
 // one rider or bike along, round and round
 function cycle(by){if(shopTab)return;sure='';if(page==1)sel=(sel+by+D.length)%D.length;else if(page==2)myBike=(myBike+by+D.length)%D.length;else return;choose()}
 D.forEach((d,i)=>btn('riders',d.name.replace(/'/g,''),()=>{sel=i;choose()},d.c));
@@ -30,5 +30,7 @@ $('prev').onclick=()=>cycle(-1);$('nextOne').onclick=()=>cycle(1);
  // an upright phone shows the game on its side, so its left and right run down the screen
  const along=e=>app.classList.contains('rot')?[e.clientY,-e.clientX]:[e.clientX,e.clientY];
  $('stage').addEventListener('pointerdown',e=>{from=along(e)});
- $('stage').addEventListener('pointerup',e=>{if(!from)return;const to=along(e),dx=to[0]-from[0],dy=to[1]-from[1];from=null;if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy))cycle(dx<0?1:-1)});
+ $('stage').addEventListener('pointerup',e=>{if(!from)return;const to=along(e),dx=to[0]-from[0],dy=to[1]-from[1];from=null;if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy))cycle(dx<0?1:-1);
+  // a tap on the standing rider looks closer
+  else if(Math.abs(dx)<10&&Math.abs(dy)<10&&view()===1)closeUp=!closeUp});
  $('stage').addEventListener('pointercancel',()=>{from=null})}
