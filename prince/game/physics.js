@@ -4,7 +4,7 @@ function ride(r,dt,tv,steer,boost,brake){
  const tr=TRACKS[trk],v0=r.v;
  // engine pull falls away near top speed; wind drag and brakes slow the bike
  if(r.fall>0)r.v+=(0-r.v)*Math.min(1,dt*3.5);
- else if(tv>r.v){const pull=boost||r.kind?28:17;let a=Math.min(pull,(tv-r.v)*(boost||r.kind?2.2:1.05));
+ else if(tv>r.v){const pull=(boost||r.kind?28:17)*(r===me?1.6:1);let a=Math.min(pull,(tv-r.v)*(boost||r.kind?2.2:1.05));
   r.shift=Math.max(0,(r.shift||0)-dt);if(r.shift>0)a*=.35;r.v+=a*dt}
  else r.v-=Math.min(brake?30:13,(r.v-tv)*(brake?2.6:1.3))*dt;
  if(count>0)r.v=0;
@@ -16,8 +16,6 @@ function ride(r,dt,tv,steer,boost,brake){
   r.lean=(r.lean||0)+Math.max(-rate*dt,Math.min(rate*dt,want-(r.lean||0)));
   const grip=tr.snow&&r.i!=5?4.2:isWet(tr)?7.5:12,goal=Math.tan(r.lean)/Math.tan(MAXLEAN)*r.hand;
   r.vz+=(goal-r.vz)*Math.min(1,dt*grip);r.z+=r.vz*dt;
-  r.slide=Math.max(0,Math.abs(goal-r.vz)-grip*.55)/r.hand;
-  // bends push the bike to the outside
-  const bend=U.uC.value/(tr.curve||1);if(!r.done)r.z-=bend*tr.curve*r.v*(r.i==3?20:40)*r.v*dt*.04}
+  r.slide=Math.max(0,Math.abs(goal-r.vz)-grip*.55)/r.hand;}
  else{r.lean=0;r.slide=0}
- if(Math.abs(r.z)>7){r.z=7*Math.sign(r.z);r.vz=-r.vz*.25;r.v*=1-dt*.8}}
+ if(Math.abs(r.z)>7){r.z=7*Math.sign(r.z);r.vz=-r.vz*.25;if(r!==me)r.v*=1-dt*.8}}

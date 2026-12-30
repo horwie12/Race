@@ -11,7 +11,7 @@ function loop(t){requestAnimationFrame(loop);if(meter)meter(t);const dt=Math.max
  if(mode=='menu'){{const w=app.clientWidth||1,part=Math.min(.46,390/w);cam.setViewOffset(1000*cam.aspect,1000,part*500*cam.aspect,0,1000*cam.aspect,1000)}spin+=dt*.35;time+=dt;U.uX.value=1e6;preview.anim.pose(time*2);for(const[w,r]of preview.anim.wheels)w.rotation.z-=dt*2/r;
   // facing the standing rider, closer on a lone motorcycle
   const[a,d,up,look]=page==1?[1.2+Math.sin(time*.5)*.4,3,1.25,.92]:page==2?[spin,4,1.6,.55]:[spin,5.6,2.1,.35];
-  cam.position.set(Math.sin(a)*d,up,Math.cos(a)*d);cam.lookAt(0,look,0);if(SKY.mesh)SKY.mesh.position.copy(cam.position);render();return}
+  cam.position.set(Math.sin(a)*d,up,Math.cos(a)*d);cam.lookAt(0,look,0);if(menuTag)menuTag.quaternion.copy(cam.quaternion);if(SKY.mesh)SKY.mesh.position.copy(cam.position);render();return}
  if(mode=='pause'){render();return}
  cam.clearViewOffset();
  const tr=TRACKS[trk];

@@ -22,6 +22,8 @@ D.forEach((d,i)=>btn('riders',d.name.replace(/'/g,''),()=>{sel=i;choose()},d.c))
 D.forEach((d,i)=>btn('bikes',bikeName(i),()=>{myBike=i;choose()},d.c));
 TRACKS.forEach((t,i)=>btn('tracks',t.name,()=>{trk=i;choose()},t.far));
 ['Rookie','Pro','Legend'].forEach((n,i)=>btn('diff',n,()=>{level=i;panel()}));
+try{$('nick').value=localStorage.getItem('nick')||''}catch(e){}
+$('nick').oninput=()=>{try{localStorage.setItem('nick',$('nick').value)}catch(e){}if(page!=2&&preview)showName()};
 $('back').onclick=()=>goStep(page-1);$('forward').onclick=()=>goStep(page+1);
 $('prev').onclick=()=>cycle(-1);$('nextOne').onclick=()=>cycle(1);
 {let from=null;

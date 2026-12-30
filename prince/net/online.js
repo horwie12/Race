@@ -48,4 +48,3 @@ $('online').onclick=()=>goOnline(invite);
 $('friends').onclick=()=>goOnline(invite||newCode());
 const invite=(()=>{try{const c=new URLSearchParams(location.search).get('room');return /^[a-z0-9]{3,12}$/.test(c||'')?c:null}catch(e){return null}})();
 if(invite)$('online').textContent='Join friends';
-try{$('nick').value=localStorage.getItem('nick')||''}catch(e){}
