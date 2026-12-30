@@ -1,6 +1,6 @@
 // The rider: body, clothes, head and carried gear
 function makeRider(d){
- const{g,wheels,r,rr,xr,xf,S,H,B,head,paint,black}=makeBike(d),anim={wheels};
+ const{g,wheels,r,rr,xr,xf,S,H,B,head,paint,black,front,axis}=makeBike(d),anim={wheels,front,axis};
  const has=k=>d.x.includes(k);
  const man=new T.Group();
  // ---- rider

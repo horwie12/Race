@@ -5,6 +5,7 @@ function baseScene(tr,wet){
  const sky=wet?tr.sky.map((c,i)=>mixHex(c,i?'#5d6478':'#141a2b',.4)):tr.sky;
  scene.background=canvas(4,256,(x)=>{const gr=x.createLinearGradient(0,0,0,256);gr.addColorStop(0,sky[0]);gr.addColorStop(.6,sky[1]);x.fillStyle=gr;x.fillRect(0,0,4,256)});
  U.uSnow.value=0;
+ U.uFill.value=mode==='menu'?0:wet?.5:tr.id=='highway'||tr.id=='city'?.38:tr.snow?.16:.05;
  scene.fog=new T.Fog(col(sky[1]),tr.lush?160:120,tr.lush?430:340);
  U.uMist.value=LOOK[tr.id].mist*(wet?1.25:1);
  if(tr.lush)U.uMist.value*=.25;

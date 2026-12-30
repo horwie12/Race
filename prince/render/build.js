@@ -14,14 +14,16 @@ function merge(root,skip){
   list.forEach(g=>g.dispose());const mesh=new T.Mesh(out,m);mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;root.add(mesh)}
  return root}
 function buildRacer(d,level=1){
- detail=level;const u=makeRider(d);detail=1;
+ detail=level;const u=makeRider(d);detail=1;heroBake=level<1?'race':'show';
  for(const[w]of u.anim.wheels){merge(w);w.userData.keep=1}
  u.anim.flags.forEach(f=>f.mesh.userData.keep=1);
  u.anim.moving.forEach(o=>o.userData.keep=1);
+ merge(u.anim.front);u.anim.front.userData.keep=1;
  merge(u.bike,[u.man]);merge(u.man);u.anim.moving.forEach(o=>{if(o.isGroup)merge(o)});
  // arms and legs at rest are one shape; the separate limbs only show during a punch or kick
  const rest=new T.Group();for(const o of u.anim.moving){const c=o.clone();c.userData={};rest.add(c);o.visible=false}
  merge(rest);u.man.add(rest);u.anim.rest=rest;
  const root=new T.Group(),lean=new T.Group(),piv=new T.Group();
  piv.position.copy(u.hip);u.man.position.copy(u.hip).multiplyScalar(-1);piv.add(u.man);lean.add(u.bike,piv);root.add(lean);
+ heroBake=false;
  return{root,lean,piv,bike:u.bike,hip:u.hip,anim:u.anim}}
