@@ -2,8 +2,8 @@
 const STEPS=['pHome','pRider','pBike','pCity','pMode'],NEXT=['Start','Next','Next','Next',''];
 let page=0;
 const recall=(k,max)=>{try{const v=+localStorage.getItem(k);return Number.isInteger(v)&&v>=0&&v<max?v:0}catch(e){return 0}};
-const remember=()=>{try{localStorage.setItem('rider',sel);localStorage.setItem('bike',myBike);localStorage.setItem('track',trk)}catch(e){}};
-sel=recall('rider',D.length);myBike=recall('bike',D.length);trk=recall('track',TRACKS.length);
+const remember=()=>{try{if(owns('rider',sel))localStorage.setItem('rider',sel);if(owns('bike',myBike))localStorage.setItem('bike',myBike);localStorage.setItem('track',trk)}catch(e){}};
+sel=recall('rider',D.length);myBike=recall('bike',D.length);if(!owns('rider',sel))sel=0;if(!owns('bike',myBike))myBike=0;trk=recall('track',TRACKS.length);
 const bikeName=i=>D[i].bike.split(',')[0];
 function panel(){const d=D[sel],b=D[myBike];
  $('stats').style.setProperty('--c',d.c);
@@ -13,18 +13,18 @@ function panel(){const d=D[sel],b=D[myBike];
  for(const[id,on]of[['riders',sel],['bikes',myBike],['tracks',trk],['diff',level]])[...$(id).children].forEach((c,i)=>c.setAttribute('aria-pressed',i==on));
  STEPS.forEach((id,i)=>$(id).hidden=i!=page);
  $('back').hidden=page==0;$('forward').hidden=page==4;$('forward').textContent=NEXT[page];
- $('prev').hidden=$('nextOne').hidden=page!=1&&page!=2}
+ $('prev').hidden=$('nextOne').hidden=page!=1&&page!=2;shopPanel()}
 function choose(){remember();panel();menuScene()}
-function goStep(n){page=Math.max(0,Math.min(STEPS.length-1,n));panel();menuScene();$('steps').scrollTop=0}
+function goStep(n){sure='';if(n>2){if(!owns('rider',sel))n=1;else if(!owns('bike',myBike))n=2}page=Math.max(0,Math.min(STEPS.length-1,n));panel();menuScene();$('steps').scrollTop=0}
 // one rider or bike along, round and round
-function cycle(by){if(page==1)sel=(sel+by+D.length)%D.length;else if(page==2)myBike=(myBike+by+D.length)%D.length;else return;choose()}
+function cycle(by){if(shopTab)return;sure='';if(page==1)sel=(sel+by+D.length)%D.length;else if(page==2)myBike=(myBike+by+D.length)%D.length;else return;choose()}
 D.forEach((d,i)=>btn('riders',d.name.replace(/'/g,''),()=>{sel=i;choose()},d.c));
 D.forEach((d,i)=>btn('bikes',bikeName(i),()=>{myBike=i;choose()},d.c));
 TRACKS.forEach((t,i)=>btn('tracks',t.name,()=>{trk=i;choose()},t.far));
 ['Rookie','Pro','Legend'].forEach((n,i)=>btn('diff',n,()=>{level=i;panel()}));
 try{$('nick').value=localStorage.getItem('nick')||''}catch(e){}
-$('nick').oninput=()=>{try{localStorage.setItem('nick',$('nick').value)}catch(e){}if(page!=2&&preview)showName()};
-$('back').onclick=()=>goStep(page-1);$('forward').onclick=()=>goStep(page+1);
+$('nick').oninput=()=>{try{localStorage.setItem('nick',$('nick').value)}catch(e){}if(view()!=2&&preview)showName()};
+$('back').onclick=()=>shopTab?closeShop():goStep(page-1);$('forward').onclick=()=>goStep(page+1);
 $('prev').onclick=()=>cycle(-1);$('nextOne').onclick=()=>cycle(1);
 {let from=null;
  // an upright phone shows the game on its side, so its left and right run down the screen

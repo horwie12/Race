@@ -1,15 +1,17 @@
 // The rider: body, clothes, head and carried gear
 function makeRider(d,o={}){
  // any rider can sit on any motorcycle, or stand with none
- const bd=o.bike||d,stand=o.stand;
+ const stand=o.stand,gear=o.gear||{},lid=gear.helmet&&gear.helmet.c?gear.helmet:null,suit=gear.suit&&gear.suit.top?gear.suit:null,bd={...(o.bike||d),tyre:gear.tyre};
  const{g,wheels,r,rr,xr,xf,S,H,B,head,paint,black,front,axis}=stand?{g:new T.Group(),wheels:[],S:V(-.02,.89),H:V(.5,.9),B:V(0,0)}:makeBike(bd),anim={wheels,front,axis};
- const has=k=>d.x.includes(k),carries=k=>!stand&&bd.x.includes(k);
+ // a bought helmet or suit replaces the rider's own
+ const OFF_HEAD=['hoodup','fur','goggles','visor','monocle','crown','bandana'],OFF_BODY=['armor','lines','belt','shoulders','cape','coat','agbada','metal','baggy','scarf','tape','pads'];
+ const has=k=>d.x.includes(k)&&!(lid&&OFF_HEAD.includes(k))&&!(suit&&OFF_BODY.includes(k)),carries=k=>!stand&&bd.x.includes(k);
  const man=new T.Group();
  // ---- rider
  const k=d.bulk||1,baggy=has('baggy')||has('agbada')?1.25:1;
  const metalSuit=has('metal');
- const summer=!metalSuit&&!!TRACKS[trk].lush;
- const top=metalSuit?metal(d.top,.38):cloth(summer?d.c:d.top),pant=metalSuit?metal(d.pant,.45):cloth(summer?'#3d5a80':d.pant),skin=mat(d.skin,{roughness:.55,envMapIntensity:.4}),glove=has('tape')?cloth('#eee8dc'):mat('#1b1715',{roughness:.55}),boot=mat(has('metal')?'#32353c':summer?'#e8e6e0':'#1f1a18',{roughness:.5,metalness:has('metal')?.8:.1});
+ const summer=!suit&&!metalSuit&&!!TRACKS[trk].lush;
+ const top=suit?cloth(suit.top):metalSuit?metal(d.top,.38):cloth(summer?d.c:d.top),pant=suit?cloth(suit.pant):metalSuit?metal(d.pant,.45):cloth(summer?'#3d5a80':d.pant),skin=mat(d.skin,{roughness:.55,envMapIntensity:.4}),glove=has('tape')?cloth('#eee8dc'):mat('#1b1715',{roughness:.55}),boot=mat(suit?suit.boot:has('metal')?'#32353c':summer?'#e8e6e0':'#1f1a18',{roughness:.5,metalness:has('metal')?.8:.1});
  const hip=V(S.x+.02,S.y+.1);
  let sh=stand?V(hip.x+.02,hip.y+.55):null,best=9;for(let a=-.1;!stand&&a<1.25;a+=.03){const p=V(hip.x+Math.sin(a)*.55,hip.y+Math.cos(a)*.55),e=Math.abs(p.distanceTo(H)-.6)+Math.abs(a-.45)*.04;if(e<best){best=e;sh=p}}
  const ik=(a,b,l1,l2,key,z)=>{const dx=b.x-a.x,dy=b.y-a.y,L=Math.min(Math.hypot(dx,dy),l1+l2-.001),base=Math.atan2(dy,dx),al=Math.acos(Math.max(-1,Math.min(1,(l1*l1+L*L-l2*l2)/(2*l1*L))));
@@ -20,6 +22,7 @@ function makeRider(d,o={}){
  const along=t=>hip.clone().lerp(sh,t),lean=torso.rotation.z;
  // collar and zip
  add(man,torusG(.075,.022,10,28),top,along(.96).add(V(.02,0,0)),[1.5708,lean,0]);
+ if(suit)for(const s of[-1,1])tube(man,[along(.05).add(V(.06,0,s*.15*k)),along(.5).add(V(.09,0,s*.165*k)),along(.9).add(V(.04,0,s*.19*k))],.012,mat(suit.trim,{roughness:.4}));
  tube(man,[along(.12).add(V(.135*k*baggy,0,0)),along(.5).add(V(.125*k*baggy,0,0)),along(.82).add(V(.165*k*baggy,0,0))],.006,metal('#8c929c'));
  if(has('belt')){add(man,torusG(.125*k,.028,8,32),mat('#4a2d17'),along(.14),[1.5708,lean,0],[.9,1.2,1]);box(man,along(.14).add(V(.12,0,0)),.03,.07,.09,metal('#d0a24a'))}
  if(has('armor')){const am=metal(d.gold?'#d9a63c':has('metal')?'#6d7480':'#2b2e35',.35);ball(man,along(.7).add(V(.045,0,0)),.16*k,am,[.85,1.15,1.15]);for(let i=0;i<3;i++)add(man,torusG(.13*k,.016,8,32),am,along(.22+i*.11),[1.5708,lean,0],[.95,1.22,1])}
@@ -50,14 +53,22 @@ function makeRider(d,o={}){
  const hd=new T.Group();hd.position.set(sh.x+.07,sh.y+.21,0);man.add(hd);
  rod(man,V(sh.x,sh.y),V(sh.x+.06,sh.y+.13),.052,skin);
  const hair=mat(d.hair,{roughness:.75,bumpMap:weave,bumpScale:.03});
- const face=!['helm','mask','fullface'].includes(d.hs);
+ const face=lid||!['helm','mask','fullface'].includes(d.hs);
  ball(hd,V(0,0),.118,skin,[1,1.14,.94]);
  if(face){ball(hd,V(.03,-.06),.078,skin,[1.05,.85,1.05]);
   for(const s of[-1,1]){ball(hd,V(.1,.022,s*.04),.018,mat('#f3efe8',{roughness:.2}),[.7,.75,1.1]);ball(hd,V(.115,.022,s*.04),.0085,mat('#241409',{roughness:.1}));
    rod(hd,V(.112,.054,s*.018),V(.1,.058,s*.068),.007,hair);ball(hd,V(-.005,-.005,s*.112),.028,skin,[.8,1.2,.5])}
   rod(hd,V(.11,.025),V(.138,-.025),.012,skin,.02);ball(hd,V(.108,-.062),.022,mat('#8e4a44',{roughness:.4}),[.55,.35,1.3]);}
  const cap=(c,r=.128,len=1.75)=>add(hd,sphereG(r,32,20,0,6.283,0,len),c,V(-.012,.018),[0,0,.55]);
- const h=d.hs;
+ const h=lid?'shop':d.hs;
+ if(lid){const m=mat(lid.c,{metalness:lid.gold?.9:.35,roughness:.18,side:T.DoubleSide}),trim=lid.glow?glowM(lid.glow):metal(lid.gold?'#fff0b0':'#c9ced6',.2),c=V(0,.012),R=.162;
+  // crown, sides and chin, leaving a window for the eyes
+  const shell=(from,len,top,depth,mm,r=R)=>add(hd,sphereG(r,48,16,from,len,top,depth),mm,c);
+  shell(0,6.2832,0,1.18,m);shell(0,6.2832,1.92,.62,m);shell(3.1416+1.05,6.2832-2.1,1.18,.74,m);
+  shell(3.1416-1.05,2.1,1.18,.74,new T.MeshStandardMaterial({color:col(lid.visor),metalness:.9,roughness:.06,envMap,transparent:true,opacity:.55,side:T.DoubleSide}),R+.002);
+  for(const t of[1.18,1.92])add(hd,torusG(R*Math.sin(t)+.002,.005,8,40,2.1),trim,V(0,.012+R*Math.cos(t)),[1.5708,0,-1.05]);
+  add(hd,torusG(R+.001,.008,8,48,2.2),trim,c,[0,0,.45]);
+  for(const s of[-1,1])ball(hd,V(.052,.012,s*.155),.022,trim,[1,1,.45])}
  if(h=="undercut"){cap(hair,.124,1.4);for(let i=0;i<22;i++){const z=rnd(-.07,.07);tube(hd,[V(.07,.1,z),V(-.02,.17,z*1.2),V(-.12,.08,z+.09),V(-.1,-.06,z+.11)],.009,hair)}}
  if(h=="braids"){cap(hair);for(let i=0;i<30;i++){const a=rnd(1.3,4.98),sx=Math.cos(a)*.11,sz2=Math.sin(a)*.11;const pts=[V(sx*.6,.12,sz2*.7),V(sx*1.2,.03,sz2*1.15),V(sx*1.5-.03,-.14,sz2*1.3),V(sx*1.5-.08,-.3+rnd(-.05,.05),sz2*1.25)];tube(hd,pts,.012,d.gold&&i%5==0?metal('#e0b04a'):hair);if(i%3==0)ball(hd,pts[3],.018,metal('#e0b04a'))}}
  if(h=="knot"){cap(hair);ball(hd,V(-.08,.15),.055,hair);add(hd,torusG(.028,.01,8,20),mat('#b01c2e'),V(-.065,.128),[1.57,.5,0])}
