@@ -31,3 +31,19 @@ function sign(style,kind='board',foot,aspect){const k=style+kind+(foot||'')+(asp
    g.fillStyle=second;g.font='700 '+(tall?22:24)+'px Arial,sans-serif';g.fillText(foot||motto,w/2,h*(tall?.78:.88),w-40)}finish2(g,w,h)}),{side:T.DoubleSide}))}
 const ADS=STYLES.map((_,i)=>(kind,aspect)=>sign(i,kind,'',aspect));
 let adN=0;const ad=(kind,aspect)=>ADS[adN++%ADS.length](kind,aspect);
+
+// a small name that floats over a rider's head, seen from behind
+function nameTag(text,colour,mine){
+ const map=canvas(256,64,g=>{g.font='700 32px Arial';g.textAlign='center';g.textBaseline='middle';const w=Math.min(250,g.measureText(text).width+30);
+  g.fillStyle='#000c';g.fillRect(128-w/2,8,w,48);g.fillStyle=colour;g.fillRect(128-w/2,50,w,6);g.fillStyle=mine?'#ffd24a':'#e6e9ef';g.fillText(text,128,31,w-16)});
+ const tag=new T.Mesh(new T.PlaneGeometry(1.3,.325),flat(map,{transparent:true,depthTest:false,depthWrite:false,fog:false}));
+ tag.rotation.y=-1.5708;tag.renderOrder=10;tag.castShadow=tag.receiveShadow=false;return tag}
+// the checkered line and arch at the end of the race
+function finishLine(x){
+ const g=new T.Group(),check=(w,h,cols,rows)=>canvas(cols*16,rows*16,c=>{for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){c.fillStyle=(i+j)%2?'#101010':'#f2f2f2';c.fillRect(i*16,j*16,16,16)}});
+ const line=add(g,new T.PlaneGeometry(3,14.9),flat(check(3,14.9,4,20),{fog:false,toneMapped:false,color:0x9a9a9a}),V(0,.03),[-1.5708,0,0]);line.castShadow=false;
+ const post=metal('#c9ced6');for(const z of[-7.8,7.8])add(g,new T.BoxGeometry(.35,6.6,.35),post,V(0,3.3,z));
+ const board=canvas(1024,192,c=>{c.fillStyle='#0b0e14';c.fillRect(0,0,1024,192);for(let i=0;i<64;i++)for(let j=0;j<2;j++){c.fillStyle=(i+j)%2?'#101010':'#f2f2f2';c.fillRect(i*16,j*16,16,16);c.fillRect(i*16,160+j*16,16,16)}
+  c.textAlign='center';c.fillStyle='#fff';c.font='italic 900 92px Arial';c.fillText('FINISH',512,116);c.fillStyle='#ffc21a';c.font='italic 700 34px Arial';c.fillText('favezy',512,152)});
+ add(g,new T.PlaneGeometry(15.6,2.9),flat(board,{side:T.DoubleSide,fog:false,toneMapped:false,color:0x9a9a9a}),V(0,5.2),[0,-1.5708,0]);
+ g.position.x=x;return g}

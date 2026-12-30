@@ -37,7 +37,7 @@ function drive(r,dt){
  if(r!==me){const gap=me.x-r.x;tv*=[.9,.985,1.035][net?1:level];tv+=Math.max(-[6,4,2][level],Math.min([5,8,11][level],gap*.06))}
  if(boost)tv+=14;if(r.kind)tv+=r.i==13?24:18;if(r.burst>0)tv+=10;
  if(r.i==13&&racers.some(o=>o!==r&&o.x-r.x>2&&o.x-r.x<16&&Math.abs(o.z-r.z)<2))tv+=5;
- if(r.slow>0)tv*=.62;if(brake)tv*=.55;if(r.done)tv=18;
+ if(r===me)tv+=4;else if(r.slow>0)tv*=.62;if(brake)tv*=.55;if(r.done)tv=18;
  // a hunting rival matches your pace to get alongside
  if(r!==me&&r.hunt>0&&r.prey&&r.prey.fall<=0&&Math.abs(r.prey.x-r.x)<14)tv=Math.min(tv+9,Math.max(12,r.prey.v+Math.max(-9,Math.min(9,(r.prey.x-r.x)*2.2))));
  if(r.fall>0)tv=0;
@@ -48,9 +48,9 @@ function drive(r,dt){
 function glance(r,c,dt){if(r.fall>0||r.kind)return;
  const side=Math.sign(r.z-c.z)||(c.z>3.5?-1:1),edge=c.z+side*(c.W/2+.36);
  r.z+=Math.max(-14*dt,Math.min(14*dt,edge-r.z));r.vz=side*2.5;
- if(!(r.bumped>clock)){r.v=Math.max(Math.abs(c.v),r.v*.82);if(r===me){shake=.18;SFX.bump()}}
+ if(!(r.bumped>clock)){if(r!==me)r.v=Math.max(Math.abs(c.v),r.v*.82);if(r===me){shake=.18;SFX.bump()}}
  r.bumped=clock+.5}
-function spawnCar(){const dir=Math.random()<.5?1:-1,x=me.x+(cars.length<6&&clock<1?rnd(50,220):rnd(190,260));
+function spawnCar(){const dir=Math.random()<.5?1:-1,x=me.x+(cars.length<6&&clock<1?rnd(60,260):rnd(235,310));
  if(cars.some(c=>Math.abs(c.g.position.x-x)<[34,26,21][level]))return;
  const p=carProtos[Math.random()*carProtos.length|0],g=p.clone();g.userData=p.userData;const z=dir>0?LANES[2+(Math.random()*2|0)]:LANES[Math.random()*2|0];
  g.position.set(x,0,z);g.rotation.y=dir>0?0:3.1416;scene.add(g);cars.push({g,z,dir,L:g.userData.L,W:g.userData.W,v:dir*(dir>0?17:14),missed:new Set()})}

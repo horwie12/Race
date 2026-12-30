@@ -8,14 +8,14 @@ function startRace(info){
  segs=[];for(let i=0;i<NSEG;i++){const s=protos[i%6].clone();s.position.x=(i-1)*SEG;s.userData.n=i-1;scene.add(s);segs.push(s)}
  farG=new T.Group();if(tr.id=='woods'||tr.id=='mountain')rollingHills(farG);if(tr.id!='woods')for(let i=0;i<22;i++){const z=-260+i*25+rnd(-8,8),h=tr.cap?rnd(45,95):rnd(14,45),x=rnd(270,330),m=new T.MeshBasicMaterial({color:col(tr.far),fog:false});
    if(tr.id=='city'||tr.id=='highway')add(farG,new T.BoxGeometry(12,h*1.3,16),m,V(x,h*.5,z));else mountain(farG,x,z,h,tr.far,tr.cap,tr.id=='desert'?9:22)}
- farG=mergeFar(farG);scene.add(farG);makeStrips();setRain(wet);
+ farG=mergeFar(farG);scene.add(farG);makeStrips();scene.add(finishLine(LEN));$('finish').hidden=true;levelTilt();setRain(wet);
  U.uSnow.value=tr.snow?1:0;setParticles(tr);
  const GRID=[[6,-1.75],[6,5.25],[3,-5.25],[-4,-1.75],[-4,5.25],[0,1.75]];
  let mine='';try{mine=$('nick').value}catch(e){}
  const names=info?rivalNames(info.slots.filter(s=>!s.bot).map(s=>s.name),seeded(info.seed+7)):rivalNames([mine]);
- if(info){let next=0;racers=info.slots.map(s=>{const r=newRacer(s.char,GRID[s.slot][0],GRID[s.slot][1],s.slot==info.you,s.bot?names[next++]:s.name,s.slot==info.you?myBike:s.bot?s.char:s.bike??s.char);r.slot=s.slot;r.human=!s.bot;r.mine=s.slot==info.you||(s.bot&&info.host==info.you);return r});me=racers[info.you];net.host=info.host;net.me=info.you}
+ if(info){let next=0;racers=info.slots.map(s=>{const r=newRacer(s.char,GRID[s.slot][0],GRID[s.slot][1],s.slot==info.you,s.bot?names[next++]:s.slot==info.you&&mine.trim()?mine.trim():s.name,s.slot==info.you?myBike:s.bot?s.char:s.bike??s.char);r.slot=s.slot;r.human=!s.bot;r.mine=s.slot==info.you||(s.bot&&info.host==info.you);return r});me=racers[info.you];net.host=info.host;net.me=info.you}
  else{const others=D.map((_,i)=>i).filter(i=>i!=sel).sort(()=>Math.random()-.5).slice(0,5);
-  me=newRacer(sel,0,1.75,true,undefined,myBike);me.slot=0;me.mine=true;racers=[me];
+  me=newRacer(sel,0,1.75,true,mine.trim()||undefined,myBike);me.slot=0;me.mine=true;racers=[me];
   GRID.slice(0,5).forEach((p,k)=>{const id=champ?champ.ids[k]:others[k],r=newRacer(id,p[0],p[1],false,champ?champ.names[k]:names[k]);r.slot=k+1;r.mine=true;racers.push(r)})}
  // online traffic comes from the shared seed so everyone sees the same cars
  plan=[];if(info)for(const dir of[1,-1]){let x=dir>0?70:150;const end=dir>0?LEN+200:LEN+14*190;while(x<end){plan.push({x0:x,dir,z:LANES[(dir>0?2:0)+(rand()*2|0)],p:rand()*carProtos.length|0,car:null,gone:false});x+=44+rand()*50}}
