@@ -143,3 +143,4 @@ button:disabled{opacity:.55;cursor:default}
 #buyRider,#buyBike,#buyItem{display:flex;flex-direction:column;flex:none}#buyRider:empty,#buyBike:empty,#buyItem:empty{display:none}
 #buyRider .go,#buyBike .go,#buyItem .go{font-size:14px;padding:11px}
 .pay{font:italic 700 24px 'Chakra Petch',system-ui;color:#ffc21a}
+#bank #daily{flex:none;padding:7px 10px;font-size:13px}#bank b{white-space:nowrap;font-size:20px}

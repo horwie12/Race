@@ -27,8 +27,10 @@ const ENGINE=[{name:'Air filter',price:8000},{name:'Sport exhaust',price:14000},
 const ENGINE_STEP=2;
 const GOODS={rider:{list:RIDER_PRICE.map(price=>({price})),have:'riders'},bike:{list:BIKE_PRICE.map(price=>({price})),have:'bikes'},
  helmet:{list:HELMETS,have:'helmets'},suit:{list:SUITS,have:'suits'},tyre:{list:TYRES,have:'tyres'}};
-const garage={coins:0,riders:[0],bikes:[0],helmets:[0],suits:[0],tyres:[0],engine:{},helmet:0,suit:0,tyre:0};
+const DAILY=1000;
+const garage={claimed:'',coins:0,riders:[0],bikes:[0],helmets:[0],suits:[0],tyres:[0],engine:{},helmet:0,suit:0,tyre:0};
 try{const s=JSON.parse(localStorage.getItem('garage')||'{}');
+ if(typeof s.claimed==='string'&&/^\d{4}-\d\d-\d\d$/.test(s.claimed))garage.claimed=s.claimed;
  if(Number.isFinite(s.coins))garage.coins=Math.max(0,Math.floor(s.coins));
  for(const k in GOODS){const h=GOODS[k].have;if(Array.isArray(s[h]))garage[h]=[...new Set([0,...s[h].filter(i=>Number.isInteger(i)&&i>0&&i<GOODS[k].list.length)])]}
  for(const k of['helmet','suit','tyre'])if(garage[GOODS[k].have].includes(s[k]))garage[k]=s[k];
@@ -40,3 +42,7 @@ function buy(kind,i){const price=GOODS[kind].list[i].price;if(owns(kind,i)||gara
 const engineLevel=bike=>garage.engine[bike]||0;
 function buyEngine(bike){const next=ENGINE[engineLevel(bike)];if(!next||garage.coins<next.price)return false;garage.coins-=next.price;garage.engine[bike]=engineLevel(bike)+1;saveGarage();return true}
 function earn(n){garage.coins+=n;saveGarage()}
+// one bonus for each day, by the date on the phone; turning the date back does not pay again
+function today(d=new Date()){const two=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())}
+const bonusReady=()=>today()>garage.claimed;
+function claimBonus(){if(!bonusReady())return false;garage.claimed=today();earn(DAILY);return true}

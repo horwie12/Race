@@ -13,7 +13,7 @@ function priceButton(to,key,price,label,done){
 function openShop(tab){shopTab=tab;sure='';trying=tab==='engine'?0:garage[tab];panel();menuScene();$('steps').scrollTop=0}
 function closeShop(){shopTab=null;sure='';panel();menuScene()}
 function shopPanel(){
- $('coins').textContent=money(garage.coins);$('shopBtn').hidden=!!shopTab;
+ $('coins').textContent=money(garage.coins);$('daily').hidden=!bonusReady();$('daily').textContent='Claim '+money(DAILY);$('shopBtn').hidden=!!shopTab;
  // locks on the rider and motorcycle lists
  for(const[list,kind,name]of[['riders','rider',i=>D[i].name.replace(/'/g,'')],['bikes','bike',bikeName]])[...$(list).children].forEach((c,i)=>{
   c.textContent=name(i);c.classList.toggle('locked',!owns(kind,i));if(!owns(kind,i)){const s=document.createElement('span');s.textContent='🔒 '+money(GOODS[kind].list[i].price);c.append(s)}});
@@ -35,3 +35,6 @@ function shopPanel(){
   const s=document.createElement('span');s.textContent=garage[kind]===i?'In use':owns(kind,i)?'Owned':money(p.price);b.append(s)});
  if(!owns(kind,trying))priceButton('buyItem',kind+trying,list[trying].price,'Buy for',()=>{if(!buy(kind,trying))return false;garage[kind]=trying;saveGarage();return true})}
 $('shopBtn').onclick=()=>openShop('helmet');
+$('daily').onclick=()=>{if(claimBonus())beep(880,.25,'sine',1700);panel()};
+// a new day can begin while the game is left open
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='menu')panel()});
