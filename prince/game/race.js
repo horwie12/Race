@@ -13,9 +13,9 @@ function startRace(info){
  const GRID=[[6,-1.75],[6,5.25],[3,-5.25],[-4,-1.75],[-4,5.25],[0,1.75]];
  let mine='';try{mine=$('nick').value}catch(e){}
  const names=info?rivalNames(info.slots.filter(s=>!s.bot).map(s=>s.name),seeded(info.seed+7)):rivalNames([mine]);
- if(info){let next=0;racers=info.slots.map(s=>{const r=newRacer(s.char,GRID[s.slot][0],GRID[s.slot][1],s.slot==info.you,s.bot?names[next++]:s.name);r.slot=s.slot;r.human=!s.bot;r.mine=s.slot==info.you||(s.bot&&info.host==info.you);return r});me=racers[info.you];net.host=info.host;net.me=info.you}
+ if(info){let next=0;racers=info.slots.map(s=>{const r=newRacer(s.char,GRID[s.slot][0],GRID[s.slot][1],s.slot==info.you,s.bot?names[next++]:s.name,s.slot==info.you?myBike:s.bot?s.char:s.bike??s.char);r.slot=s.slot;r.human=!s.bot;r.mine=s.slot==info.you||(s.bot&&info.host==info.you);return r});me=racers[info.you];net.host=info.host;net.me=info.you}
  else{const others=D.map((_,i)=>i).filter(i=>i!=sel).sort(()=>Math.random()-.5).slice(0,5);
-  me=newRacer(sel,0,1.75,true);me.slot=0;me.mine=true;racers=[me];
+  me=newRacer(sel,0,1.75,true,undefined,myBike);me.slot=0;me.mine=true;racers=[me];
   GRID.slice(0,5).forEach((p,k)=>{const id=champ?champ.ids[k]:others[k],r=newRacer(id,p[0],p[1],false,champ?champ.names[k]:names[k]);r.slot=k+1;r.mine=true;racers.push(r)})}
  // online traffic comes from the shared seed so everyone sees the same cars
  plan=[];if(info)for(const dir of[1,-1]){let x=dir>0?70:150;const end=dir>0?LEN+200:LEN+14*190;while(x<end){plan.push({x0:x,dir,z:LANES[(dir>0?2:0)+(rand()*2|0)],p:rand()*carProtos.length|0,car:null,gone:false});x+=44+rand()*50}}

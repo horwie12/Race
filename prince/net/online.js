@@ -23,7 +23,7 @@ function landscape(){try{const p=document.documentElement.requestFullscreen&&doc
 function leave(){const n=net;net=null;if(n&&n.ws){n.ws.onclose=n.ws.onmessage=null;n.ws.close()}}
 function overlay(title,lines){$('menu').hidden=true;$('hud').hidden=true;$('over').hidden=false;$('over').innerHTML='<h1></h1><div class="card" id="room"></div>';
  $('over').firstElementChild.textContent=title;const box=$('room');for(const l of lines){const d=document.createElement('div');d.textContent=l;box.append(d)}
- btn('over','Cancel',menu)}
+ btn('over','Cancel',()=>menu(4))}
 const newCode=()=>Math.random().toString(36).slice(2,7);
 async function goOnline(friends){
  landscape();audio();leave();champ=null;
@@ -35,7 +35,7 @@ async function goOnline(friends){
   if(!room){const res=await fetch((secure?'https://':'http://')+host+'/join');if(!res.ok)throw 0;room=(await res.json()).room}
   if(net!==here)return;
   const ws=here.ws=new WebSocket((secure?'wss://':'ws://')+host+'/ws?room='+room);let joined=false;
-  ws.onopen=()=>{let name='';try{name=$('nick').value;localStorage.setItem('nick',name)}catch(e){}ws.send(JSON.stringify({t:'join',name,char:sel,track:trk}))};
+  ws.onopen=()=>{let name='';try{name=$('nick').value;localStorage.setItem('nick',name)}catch(e){}ws.send(JSON.stringify({t:'join',name,char:sel,bike:myBike,track:trk}))};
   ws.onmessage=e=>{if(net!==here)return;const m=JSON.parse(e.data);
    if(m.t==='room'){joined=true;const s=Math.ceil(m.in/1000);
      overlay(friends?'Friends room '+friends:'Waiting for riders',[`${m.players.length} of 6 joined · race starts in ${s} s`,...m.players.map(p=>p.name+' as '+D[p.char].name),...(friends?['Send friends this link:',location.origin+location.pathname+'?room='+friends]:[])])}

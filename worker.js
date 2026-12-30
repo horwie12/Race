@@ -66,7 +66,7 @@ export class Room extends DurableObject {
     const lobby = this.env.LOBBY.get(this.env.LOBBY.idFromName('main'));
     this.ctx.waitUntil(lobby.fetch('https://lobby/report', { method: 'POST', body: JSON.stringify({ id: this.id, n: this.players.size, open: !this.racing }) }));
   }
-  list() { return [...this.players.values()].map(p => ({ slot: p.slot, name: p.name, char: p.char })); }
+  list() { return [...this.players.values()].map(p => ({ slot: p.slot, name: p.name, char: p.char, bike: p.bike })); }
   waiting() {
     const left = Math.max(0, this.startAt - Date.now());
     for (const [ws, p] of this.players) this.send(ws, { t: 'room', you: p.slot, players: this.list(), in: left });
@@ -80,7 +80,7 @@ export class Room extends DurableObject {
       let slot = 0; while (used.has(slot)) slot++;
       const int = (v, max) => Number.isInteger(v) && v >= 0 && v < max ? v : 0;
       const name = String(m.name || '').replace(/[^A-Za-z0-9_ ]/g, '').trim().slice(0, 12) || 'Rider ' + (slot + 1);
-      this.players.set(ws, { slot, name, char: int(m.char, 15), track: int(m.track, TRACKS), done: false });
+      this.players.set(ws, { slot, name, char: int(m.char, 15), bike: int(m.bike ?? m.char, 15), track: int(m.track, TRACKS), done: false });
       if (this.players.size === 1) this.schedule(WAIT);
       else if (this.players.size === SIZE && this.startAt - Date.now() > 2000) this.schedule(2000);
       this.report(); return this.waiting();
@@ -106,7 +106,7 @@ export class Room extends DurableObject {
     const slots = [];
     for (let s = 0; s < SIZE; s++) {
       const h = humans.find(q => q.slot === s);
-      if (h) slots.push({ slot: s, char: h.char, name: h.name, bot: false });
+      if (h) slots.push({ slot: s, char: h.char, bike: h.bike, name: h.name, bot: false });
       else { this.bots.add(s); slots.push({ slot: s, char: free.pop(), name: '', bot: true }); }
     }
     const msg = { t: 'start', seed: Math.random() * 1e9 | 0, track: humans[0].track, host: this.host, slots };

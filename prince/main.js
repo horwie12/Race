@@ -8,8 +8,10 @@ const meter=(()=>{try{if(!/[?&]fps=1/.test(location.search))return null}catch(e)
 function loop(t){requestAnimationFrame(loop);if(meter)meter(t);const dt=Math.max(0,Math.min(.05,(t-last)/1000||0));last=t;watchSpeed(t);weatherStep(t);
  {const band=me?me.top/GEARS:1,v=me&&mode==='race'?me.v:0,gear=me&&me.gear||1;
   audioStep({mode,speed:v,gear,rpm:v<1?0:Math.min(1.25,(v-(gear-1)*band)/band),hot:mode==='race'&&!!me&&(!!me.turbo||!!me.kind),rain:GFX.rain.value>0})}
- if(mode=='menu'){{const side=app.classList.contains('wide');cam.setViewOffset(1000*cam.aspect,1000,side?270*cam.aspect:0,side?0:230,1000*cam.aspect,1000)}spin+=dt*.35;time+=dt;U.uX.value=1e6;preview.anim.pose(time*2);for(const[w,r]of preview.anim.wheels)w.rotation.z-=dt*2/r;
-  const tall=cam.aspect<1,d=tall?6.2:6;cam.position.set(Math.sin(spin)*d,2.1,Math.cos(spin)*d);cam.lookAt(0,tall?-.35:.2,0);if(SKY.mesh)SKY.mesh.position.copy(cam.position);render();return}
+ if(mode=='menu'){{const w=app.clientWidth||1,part=Math.min(.46,390/w);cam.setViewOffset(1000*cam.aspect,1000,part*500*cam.aspect,0,1000*cam.aspect,1000)}spin+=dt*.35;time+=dt;U.uX.value=1e6;preview.anim.pose(time*2);for(const[w,r]of preview.anim.wheels)w.rotation.z-=dt*2/r;
+  // facing the standing rider, closer on a lone motorcycle
+  const[a,d,up,look]=page==1?[1.2+Math.sin(time*.5)*.4,3,1.25,.92]:page==2?[spin,4,1.6,.55]:[spin,5.6,2.1,.35];
+  cam.position.set(Math.sin(a)*d,up,Math.cos(a)*d);cam.lookAt(0,look,0);if(SKY.mesh)SKY.mesh.position.copy(cam.position);render();return}
  if(mode=='pause'){render();return}
  cam.clearViewOffset();
  const tr=TRACKS[trk];

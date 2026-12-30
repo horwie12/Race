@@ -39,8 +39,12 @@ function client(name){const c={raf:[],els:{},keys:{},errs:[]};
  for(const f of files)vm.runInContext(fs.readFileSync(dir+'/'+f,'utf8'),g,{filename:f});c.g=g;c.els=g.ELS;return c}
 (async()=>{
  const clients=['Ayo','Bola','Chidi'].map(client);
- for(const c of clients){if(c.errs.length)throw c.errs[0];c.els.riders.children[clients.indexOf(c)*3].onclick();c.els.online.onclick();for(let i=0;i<10;i++)await tick(clients)}
+ for(const c of clients){if(c.errs.length)throw c.errs[0];c.els.riders.children[clients.indexOf(c)*3].onclick();c.els.bikes.children[14-clients.indexOf(c)].onclick();c.els.online.onclick();for(let i=0;i<10;i++)await tick(clients)}
  const rooms=[...env.ROOM.m.keys()];console.log('rooms',rooms.length,'players',env.ROOM.m.get(rooms[0]).players.size,'| rotated on upright phone:',clients[0].els.app.classList.contains('rot'));
+ for(let i=0;i<400&&!clients.every(c=>vm.runInContext('racers.length',c.g));i++)await tick(clients);
+ // everyone must see the motorcycle each player picked
+ for(const c of clients){const seen=vm.runInContext('JSON.stringify(racers.filter(r=>r.human).map(r=>[r.i,r.bike]).sort((a,b)=>a[0]-b[0]))',c.g);if(seen!=='[[0,14],[3,13],[6,12]]')throw new Error('chosen motorcycles not shared: '+seen)}
+ console.log('chosen motorcycles shared with every player');
  let n=0;const press=(c,code)=>c.onkeydown({code,preventDefault(){}});
  while(n<7000&&!clients.every(c=>/<h1>/.test(c.els.over._h)&&/place|win/.test(c.els.over._h))){
   for(const[k,c]of clients.entries()){if(n%20==0){press(c,'KeyW');if((n/20+k)%2)press(c,'Space')}if(n%200==50){press(c,'KeyK');press(c,'KeyL')}}
