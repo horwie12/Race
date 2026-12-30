@@ -11,11 +11,11 @@ function finish(){
  if(champ){res.forEach((o,i)=>champ.pts[o.r.i]=(champ.pts[o.r.i]||0)+[10,7,5,3,2,1][i]);champ.round++;
   const tab=Object.entries(champ.pts).sort((a,b)=>b[1]-a[1]);
   table+=`<div style="margin-top:10px"><b>Championship points</b></div>`+tab.map(([i,p],n)=>`<div class="res"><span>${n+1}</span><span>${who(i)}</span><span>${p}</span></div>`).join('');
-  if(champ.round==6){title=+tab[0][0]==sel?'Champion!':who(tab[0][0])+' takes the title';next='Back to menu'}else next='Next: '+TRACKS[champ.round].name}
+  if(champ.round==6){title=+tab[0][0]==sel?'Champion!':who(tab[0][0])+' takes the title';next='Back to menu'}else next='Next: '+TRACKS[(champ.start+champ.round)%TRACKS.length].name}
  $('over').innerHTML=`<h1>${title}</h1><div>${tr.name} · ${best}</div><div class="card">${table}</div>`;
  if(net)next='Race online again';
- btn('over',next,()=>{if(net){const f=net.friends;leave();return goOnline(f)}if(champ){if(champ.round==6)return menu();trk=champ.round}startRace()}).className='go';
- btn('over','Change rider or track',menu);
+ btn('over',next,()=>{if(net){const f=net.friends;leave();return goOnline(f)}if(champ){if(champ.round==6)return menu(0);trk=(champ.start+champ.round)%TRACKS.length}startRace()}).className='go';
+ btn('over','Change rider or city',()=>menu(1));
  setTimeout(()=>{if(mode=='done'){$('over').hidden=false;$('hud').hidden=true}},1400)}
 function pause(){if(mode!='race')return;if(!net)mode='pause';for(const k in keys)keys[k]=false;$('over').innerHTML='<h1>Paused</h1>';$('over').hidden=false;
- btn('over','Resume',()=>{$('over').hidden=true;mode='race';audio()}).className='go';btn('over','Quit to menu',menu)}
+ btn('over','Resume',()=>{$('over').hidden=true;mode='race';audio()}).className='go';btn('over','Quit to menu',()=>menu(0))}

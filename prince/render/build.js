@@ -13,8 +13,8 @@ function merge(root,skip){
   if(m!==parts[0][1])bakeInto(out,parts);
   list.forEach(g=>g.dispose());const mesh=new T.Mesh(out,m);mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;root.add(mesh)}
  return root}
-function buildRacer(d,level=1){
- detail=level;const u=makeRider(d);detail=1;heroBake=level<1?'race':'show';
+function buildRacer(d,level=1,bike=d){
+ detail=level;const u=makeRider(d,{bike});detail=1;heroBake=level<1?'race':'show';
  for(const[w]of u.anim.wheels){merge(w);w.userData.keep=1}
  u.anim.flags.forEach(f=>f.mesh.userData.keep=1);
  u.anim.moving.forEach(o=>o.userData.keep=1);
@@ -27,3 +27,9 @@ function buildRacer(d,level=1){
  piv.position.copy(u.hip);u.man.position.copy(u.hip).multiplyScalar(-1);piv.add(u.man);lean.add(u.bike,piv);root.add(lean);
  heroBake=false;
  return{root,lean,piv,bike:u.bike,hip:u.hip,anim:u.anim}}
+// the rider on foot, for the rider screen
+function buildStanding(d){
+ detail=1;const u=makeRider(d,{stand:true});heroBake='show';
+ u.anim.flags.forEach(f=>f.mesh.userData.keep=1);merge(u.man);heroBake=false;
+ const root=new T.Group();root.add(u.man);
+ return{root,anim:{pose(){},wheels:[]}}}

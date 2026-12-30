@@ -18,7 +18,8 @@ function baseScene(tr,wet){
  Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,far:80});scene.add(sun,sun.target)}
 function menuScene(){
  mode='menu';const tr=TRACKS[trk],wet=isWet(tr);baseScene({...tr,sky:tr.sky.map(c=>mixHex(c,'#070a14',.55))},wet);U.uSnow.value=0;U.uC.value=U.uH.value=0;U.uMist.value*=.5;
- const d=D[sel];preview=buildRacer(d);scene.add(preview.root);
+ // the rider stands to be chosen, then the motorcycle is shown on its own
+ const d=page==2?D[myBike]:D[sel];preview=page==1?buildStanding(d):buildRacer(d,1,D[myBike]);if(page==2)preview.piv.visible=false;scene.add(preview.root);
  // polished showroom floor that mirrors the motorcycle
  const floorM=reflective(new T.MeshStandardMaterial({color:col('#161b28'),metalness:.5,roughness:.16,envMap}),.8);
  const floor=add(scene,new T.CircleGeometry(3,64),floorM,V(0,-.01),[-1.5708,0,0]);floor.castShadow=false;

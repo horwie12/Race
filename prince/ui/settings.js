@@ -8,13 +8,15 @@ function tiltAngle(beta,gamma,angle,turned){
  let s=angle===90?-y:angle===180?-x:angle===270||angle===-90?y:x;
  // an upright phone showing the game on its side: the game's right is the screen's bottom
  if(turned)s=angle===0?-y:angle===180?y:s;
- return Math.asin(Math.max(-1,Math.min(1,s)))*180/Math.PI}
-function steerFrom(deg,sens){const dead=3,full=26/sens,a=Math.abs(deg);return a<=dead?0:Math.sign(deg)*Math.min(1,(a-dead)/(full-dead))}
+ // measured against the screen's own up direction, so a phone leaned back reads the same as one held straight
+ const up=Math.abs(!turned&&(angle===0||angle===180)?y:x);
+ return Math.atan2(s,Math.max(.5,up))*180/Math.PI}
+function steerFrom(deg,sens){const dead=1.2,full=13/sens,a=Math.abs(deg);return a<=dead?0:Math.sign(deg)*Math.pow(Math.min(1,(a-dead)/(full-dead)),.8)}
 function onTilt(e){
  if(e.beta===null||e.gamma===null||e.beta===undefined)return;TILT.seen++;
  const angle=(window.screen&&screen.orientation&&screen.orientation.angle)??window.orientation??0;
  const v=steerFrom(tiltAngle(e.beta,e.gamma,angle,app.classList.contains('rot')),TILT.sens);
- TILT.value+=(v-TILT.value)*.45;
+ TILT.value+=(v-TILT.value)*.65;
  const dot=$('tiltDot');if(dot)dot.style.left=(50+TILT.value*46)+'%'}
 function tiltNote(t){$('tiltNote').textContent=t;$('tiltNote').hidden=!t}
 function showControls(){
