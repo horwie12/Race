@@ -20,17 +20,17 @@ let menuTag=null;
 function showName(){
  if(menuTag)preview.root.remove(menuTag);
  let name='';try{name=$('nick').value.trim()}catch(e){}
- menuTag=nameTag(name||D[sel].name.replace(/'/g,''),D[sel].c,true);menuTag.position.set(0,page==1?2.3:2.45,0);menuTag.scale.setScalar(.75);preview.root.add(menuTag)}
+ menuTag=nameTag(name||D[sel].name.replace(/'/g,''),D[sel].c,true);menuTag.position.set(0,view()==1?2.3:2.45,0);menuTag.scale.setScalar(.75);preview.root.add(menuTag)}
 function menuScene(){
  mode='menu';const tr=TRACKS[trk],wet=isWet(tr);baseScene({...tr,sky:tr.sky.map(c=>mixHex(c,'#070a14',.55))},wet);U.uSnow.value=0;U.uC.value=U.uH.value=0;U.uMist.value*=.5;
  // the rider stands to be chosen, then the motorcycle is shown on its own
- const d=page==2?D[myBike]:D[sel];preview=page==1?buildStanding(d):buildRacer(d,1,D[myBike]);if(page==2)preview.piv.visible=false;scene.add(preview.root);
+ const on=view();preview=on==1?buildStanding(D[sel],myGear()):buildRacer(on==2?D[myBike]:D[sel],1,D[myBike],myGear());if(on==2)preview.piv.visible=false;scene.add(preview.root);
  // your name over your rider
- menuTag=null;if(page!=2)showName();
+ menuTag=null;if(on!=2)showName();
  // polished showroom floor that mirrors the motorcycle
  const floorM=reflective(new T.MeshStandardMaterial({color:col('#161b28'),metalness:.5,roughness:.16,envMap}),.8);
  const floor=add(scene,new T.CircleGeometry(3,64),floorM,V(0,-.01),[-1.5708,0,0]);floor.castShadow=false;
  REF.wet.value=1;REF.hide.push(floor);
- add(scene,new T.TorusGeometry(2,.03,8,96),glowM(d.c),V(0,.02),[1.5708,0,0]);
+ add(scene,new T.TorusGeometry(2,.03,8,96),glowM((on==2?D[myBike]:D[sel]).c),V(0,.02),[1.5708,0,0]);
  for(let i=0;i<4;i++){const a=i*1.57+.8;add(scene,new T.PlaneGeometry(3,1.15),ADS[i](),V(Math.cos(a)*6,2.4,Math.sin(a)*6),[0,-a-1.5708,0])}
  contact(scene,2.6,1.1);sun.position.set(3,6,4);setRain(wet);useEnv(envMap)}

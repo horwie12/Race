@@ -68,6 +68,8 @@ function wheel(g,x,r,d,o){const w=new T.Group();w.position.set(x,r,0);g.add(w);
  add(w,new T.RingGeometry(r*.2,r*.34,few(36,18)),mat('#a7adb6',{metalness:.95,roughness:.35,side:T.DoubleSide}),V(0,0,.118));
  add(w,torusG(r*.2,.012,8,32),metal('#3d4148'),V(0,0,.12));
  if(detail==1)for(let i=0;i<14;i++){const a=i/14*6.283;ball(w,V(Math.cos(a)*r*.27,Math.sin(a)*r*.27,.12),.008,mat('#17181c'),[1,1,.3])}
+ // bought tyres carry a coloured ring on each side wall
+ const ty=d.tyre;if(ty&&ty.ring){const m=ty.glow?glowM(ty.ring):ty.metal?metal(ty.ring,.2):mat(ty.ring,{roughness:.6});for(const z of[-th*1.1,th*1.1])add(w,torusG(r-th*1.15,.02,8,48),m,V(0,0,z))}
  const studs=d.x.includes('studs');
  if(o.knob||studs)for(let i=0;i<44;i++){const a=i/44*6.283;box(w,V(Math.cos(a)*(r-.008),Math.sin(a)*(r-.008),(i%2?1:-1)*th*.45),.035,.035,.045,studs?metal('#e8eef5'):rub,[0,0,a])}
  return w}
