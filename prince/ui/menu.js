@@ -14,8 +14,11 @@ function panel(){const d=D[sel],b=D[myBike];
  STEPS.forEach((id,i)=>$(id).hidden=i!=page);
  $('back').hidden=page==0;$('forward').hidden=page==4;$('forward').textContent=NEXT[page];
  $('prev').hidden=$('nextOne').hidden=page!=1&&page!=2;shopPanel();portrait()}
-// a rider with a picture of their own shows it while being chosen; the shop keeps the model, so helmets and clothes can be seen
-function portrait(){const img=$('portrait'),art=view()===1&&!shopTab&&D[sel].art;img.hidden=!art;if(art&&img.getAttribute('src')!==art)img.src=art;img.classList.toggle('near',closeUp);if(preview)preview.root.visible=!art}
+// a rider with pictures of their own shows them: standing while being chosen, seated on the motorcycle elsewhere.
+// The bike page stays a bare motorcycle, and the shop keeps the model so helmets and clothes can be seen
+function portrait(){const img=$('portrait'),at=view(),d=D[sel];
+ const art=shopTab?null:at===1?d.art:at!==2&&inPicture(d,myBike,myGear())?d.side:null;
+ img.hidden=!art;if(art&&img.getAttribute('src')!==art)img.src=art;img.classList.toggle('side',art===d.side&&!!art);img.classList.toggle('near',closeUp&&at===1);if(preview)preview.root.visible=!art}
 function choose(){remember();panel();menuScene();portrait()}
 function goStep(n){sure='';closeUp=false;if(n>2){if(!owns('rider',sel))n=1;else if(!owns('bike',myBike))n=2}page=Math.max(0,Math.min(STEPS.length-1,n));panel();menuScene();portrait();$('steps').scrollTop=0}
 // one rider or bike along, round and round

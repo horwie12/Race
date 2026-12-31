@@ -146,3 +146,4 @@ button:disabled{opacity:.55;cursor:default}
 #bank #daily{flex:none;padding:7px 10px;font-size:13px}#bank b{white-space:nowrap;font-size:20px}
 #portrait{position:absolute;left:calc((100% - min(46%,390px))/2);bottom:3%;height:91%;max-width:none;transform:translateX(-50%);transform-origin:50% 14%;transition:transform .45s ease;pointer-events:none;-webkit-user-select:none;filter:drop-shadow(0 0 18px rgba(143,180,255,.28)) drop-shadow(0 14px 14px rgba(0,0,0,.55))}
 #portrait.near{transform:translate(-50%,24%) scale(2.5)}
+#portrait.side{height:auto;max-height:82%;width:calc((100% - min(46%,390px))*.95);object-fit:contain;object-position:bottom;bottom:8%;transform-origin:50% 50%}

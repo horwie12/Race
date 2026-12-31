@@ -26,6 +26,8 @@ function animate(r,dt){const m=r.m,u=m.anim;
   else if(r.wind>0){m.piv.rotation.x=Math.sin(r.wind*40)*.12}
   if(r.kind=='jump')m.lean.position.y+=Math.sin(Math.max(0,r.ultT)/2.4*3.1416)*4.5}
  if(r.fall<=0){const l=r.lean||0;m.piv.rotation.x+=l*.2;m.piv.position.z+=Math.sin(l)*.12;m.lean.rotation.y=-Math.atan2(r.vz||0,Math.max(14,r.v))*.55;m.lean.position.y+=Math.sin(r.anim*2.3)*.006*Math.min(1,r.v/20)}else m.lean.rotation.y=0;
+ // a picture leans into a blow and tips over in a fall
+ if(m.art){const k=r.fall>0?1-r.fall/r.fallMax:0;m.art.rotation.x=r.fall>0?(r.side||1)*1.35*Math.min(1,k/.15)*(1-Math.max(0,(k-.72)/.28)):strike?strike.side*.3*strike.k:0}
  // names stay readable further away
  {const ahead=r.x-me.x;r.tag.visible=ahead<110;r.tag.scale.setScalar(r===me?.8:Math.max(1,Math.min(4,(ahead+6)/11)))}
  if(r.trail)r.trail.visible=r.v>8&&r.fall<=0;

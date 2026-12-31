@@ -2,7 +2,7 @@
 const R=(name,style,bio,bike,ab,ul,weak,st,look)=>({name,style,bio,bike,ab,ul,weak,st,...look});
 const D=[
 R("Vexa","Cyberpunk","A 24-year-old data smuggler who deletes her own name after every job.","Glasswire, an electric streetfighter with glowing rims","Signal Ghost: vanishes from enemy radar for 6 seconds","Blackout: kills city lights and traffic signals","One hard crash can end her run",[88,92,80,55],
- {b:"neon",c:"#c04dff",skin:"#f0c2a6",top:"#121214",pant:"#121214",hair:"#8a4a2a",hs:"undercut",hairStyle:"bob",art:"art/vexa.webp",outfit:1,boot:"#eeeeea",pearls:1,frame:"#111318",glow:"#22e0ff",x:[],env:"city",sky:["#060416","#3b1466"],fx:"rain"}),
+ {b:"neon",c:"#c04dff",skin:"#f0c2a6",top:"#121214",pant:"#121214",hair:"#8a4a2a",hs:"undercut",hairStyle:"bob",art:"art/vexa.webp",side:"art/vexa-side.webp",back:"art/vexa-back.webp",outfit:1,boot:"#eeeeea",pearls:1,frame:"#111318",glow:"#22e0ff",x:[],env:"city",sky:["#060416","#3b1466"],fx:"rain"}),
 R("Dust Okafor","Desert wasteland","A 41-year-old water runner who has crossed the Dead Flats more than anyone.","Mule, a rusty fat-tyre scrambler","Deep Reserves: cools his engine from his water cans","Sandwall: a dust storm blinds chasers","Slow to accelerate",[70,68,55,94],
  {b:"scrambler",c:"#d98c3f",skin:"#6b4229",top:"#7a4f2e",pant:"#5b4a36",hair:"#1b1410",hs:"bald",frame:"#8a4a26",x:["goggles","scarf","beard","cans","pads"],scarf:"#b9986a",env:"desert",sky:["#5a3a2a","#e9a35a"],fx:"sand"}),
 R("Ama Stormrider","Afrofuturism","A 27-year-old royal guard who left the palace to protect the outer villages.","Sunspear, a bronze e-motorbike with sunburst wheels","Solar Charge: boost in daylight","Thunder Crown: a shockwave slows riders nearby","Boost recharges slowly at night",[92,82,78,85],
