@@ -5,7 +5,7 @@
 <title>Favezy Nativecto Grand Prix</title>
 <meta name="description" content="A 3D motorcycle and bike combat racing game with 15 riders and six tracks: mountains, snow, highway, city, woods and desert. Dodge traffic, grab boosts and shields, attack computer rivals. Plays with touch or keyboard.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,700;1,700&display=swap">
-<link rel="stylesheet" href="style.css?v=c3e640db">
+<link rel="stylesheet" href="style.css?v=e0b26292">
 <div id="app">
 <div id="intro"><div class="flag a"></div><i></i><i></i><i></i><i></i><h2><b>Favezy</b><span>Grand Prix</span></h2><div class="line"></div><p>Created by <em>Horwie</em></p><small>Tap to start</small><div class="flag b"></div></div>
 <div id="menu">
@@ -54,49 +54,50 @@ box.querySelector('p').textContent=script?'A game file did not load.':(e.message
 box.querySelector('button').onclick=function(){location.replace(location.pathname+'?r='+Date.now()+(/fps=1/.test(location.search)?'&fps=1':'')+(/room=\w+/.exec(location.search)?'&'+/room=\w+/.exec(location.search)[0]:''))};
 (document.getElementById('app')||document.body).appendChild(box)},true)</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="data/rules.js?v=c3e640db"></script>
-<script src="data/tracks.js?v=c3e640db"></script>
-<script src="data/riders.js?v=c3e640db"></script>
-<script src="data/shop.js?v=c3e640db"></script>
-<script src="ui/dom.js?v=c3e640db"></script>
-<script src="render/setup.js?v=c3e640db"></script>
-<script src="render/atmosphere.js?v=c3e640db"></script>
-<script src="render/surface.js?v=c3e640db"></script>
-<script src="render/kit.js?v=c3e640db"></script>
-<script src="render/textures.js?v=c3e640db"></script>
-<script src="render/motorcycles.js?v=c3e640db"></script>
-<script src="render/rider-head.js?v=c3e640db"></script>
-<script src="render/rider-body.js?v=c3e640db"></script>
-<script src="render/optimize.js?v=c3e640db"></script>
-<script src="render/build.js?v=c3e640db"></script>
-<script src="render/signs.js?v=c3e640db"></script>
-<script src="render/flora.js?v=c3e640db"></script>
-<script src="render/countryside.js?v=c3e640db"></script>
-<script src="render/world.js?v=c3e640db"></script>
-<script src="render/traffic.js?v=c3e640db"></script>
-<script src="render/reflect.js?v=c3e640db"></script>
-<script src="render/post.js?v=c3e640db"></script>
-<script src="render/weather.js?v=c3e640db"></script>
-<script src="render/sky.js?v=c3e640db"></script>
-<script src="render/particles.js?v=c3e640db"></script>
-<script src="ui/audio.js?v=c3e640db"></script>
-<script src="game/state.js?v=c3e640db"></script>
-<script src="ui/menu.js?v=c3e640db"></script>
-<script src="ui/shop.js?v=c3e640db"></script>
-<script src="render/scene.js?v=c3e640db"></script>
-<script src="game/racer.js?v=c3e640db"></script>
-<script src="game/physics.js?v=c3e640db"></script>
-<script src="game/combat.js?v=c3e640db"></script>
-<script src="game/driving.js?v=c3e640db"></script>
-<script src="game/race.js?v=c3e640db"></script>
-<script src="render/animate.js?v=c3e640db"></script>
-<script src="ui/hud.js?v=c3e640db"></script>
-<script src="ui/results.js?v=c3e640db"></script>
-<script src="game/modes.js?v=c3e640db"></script>
-<script src="ui/controls.js?v=c3e640db"></script>
-<script src="ui/screen.js?v=c3e640db"></script>
-<script src="ui/quality.js?v=c3e640db"></script>
-<script src="ui/intro.js?v=c3e640db"></script>
-<script src="ui/settings.js?v=c3e640db"></script>
-<script src="net/online.js?v=c3e640db"></script>
-<script src="main.js?v=c3e640db"></script>
+<script src="data/rules.js?v=e0b26292"></script>
+<script src="data/tracks.js?v=e0b26292"></script>
+<script src="data/riders.js?v=e0b26292"></script>
+<script src="data/shop.js?v=e0b26292"></script>
+<script src="ui/dom.js?v=e0b26292"></script>
+<script src="render/setup.js?v=e0b26292"></script>
+<script src="render/atmosphere.js?v=e0b26292"></script>
+<script src="render/surface.js?v=e0b26292"></script>
+<script src="render/kit.js?v=e0b26292"></script>
+<script src="render/textures.js?v=e0b26292"></script>
+<script src="render/motorcycles.js?v=e0b26292"></script>
+<script src="render/rider-head.js?v=e0b26292"></script>
+<script src="render/rider-body.js?v=e0b26292"></script>
+<script src="render/optimize.js?v=e0b26292"></script>
+<script src="render/build.js?v=e0b26292"></script>
+<script src="render/signs.js?v=e0b26292"></script>
+<script src="render/flora.js?v=e0b26292"></script>
+<script src="render/countryside.js?v=e0b26292"></script>
+<script src="render/world.js?v=e0b26292"></script>
+<script src="render/traffic.js?v=e0b26292"></script>
+<script src="render/reflect.js?v=e0b26292"></script>
+<script src="render/post.js?v=e0b26292"></script>
+<script src="render/weather.js?v=e0b26292"></script>
+<script src="render/sky.js?v=e0b26292"></script>
+<script src="render/birds.js?v=e0b26292"></script>
+<script src="render/particles.js?v=e0b26292"></script>
+<script src="ui/audio.js?v=e0b26292"></script>
+<script src="game/state.js?v=e0b26292"></script>
+<script src="ui/menu.js?v=e0b26292"></script>
+<script src="ui/shop.js?v=e0b26292"></script>
+<script src="render/scene.js?v=e0b26292"></script>
+<script src="game/racer.js?v=e0b26292"></script>
+<script src="game/physics.js?v=e0b26292"></script>
+<script src="game/combat.js?v=e0b26292"></script>
+<script src="game/driving.js?v=e0b26292"></script>
+<script src="game/race.js?v=e0b26292"></script>
+<script src="render/animate.js?v=e0b26292"></script>
+<script src="ui/hud.js?v=e0b26292"></script>
+<script src="ui/results.js?v=e0b26292"></script>
+<script src="game/modes.js?v=e0b26292"></script>
+<script src="ui/controls.js?v=e0b26292"></script>
+<script src="ui/screen.js?v=e0b26292"></script>
+<script src="ui/quality.js?v=e0b26292"></script>
+<script src="ui/intro.js?v=e0b26292"></script>
+<script src="ui/settings.js?v=e0b26292"></script>
+<script src="net/online.js?v=e0b26292"></script>
+<script src="main.js?v=e0b26292"></script>

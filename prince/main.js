@@ -18,7 +18,7 @@ function loop(t){requestAnimationFrame(loop);if(meter)meter(t);const dt=Math.max
  // road bends and climbs ahead of you
  const c=tr.curve*(Math.sin(me.x/170)+Math.sin(me.x/73)*.35),h=tr.hill*Math.sin(me.x/125+1);
  U.uC.value=c;U.uH.value=h;U.uX.value=me.x;
- step(dt);spinCars(dt);
+ step(dt);spinCars(dt);birdStep(dt);
  for(const r of racers)animate(r,dt);
  fxStep(dt);
  {let moved=false;for(const s of segs)if((s.userData.n+1)*SEG<me.x-14){s.userData.n+=NSEG;s.position.x=s.userData.n*SEG;moved=true}if(moved)moveStrips()}

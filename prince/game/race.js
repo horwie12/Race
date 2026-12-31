@@ -20,6 +20,7 @@ function startRace(info){
  // online traffic comes from the shared seed so everyone sees the same cars
  plan=[];if(info)for(const dir of[1,-1]){let x=dir>0?70:150;const end=dir>0?LEN+200:LEN+14*190;while(x<end){plan.push({x0:x,dir,z:LANES[(dir>0?2:0)+(rand()*2|0)],p:rand()*carProtos.length|0,car:null,gone:false});x+=44+rand()*50}}
  cars=[];picks=[];
+ makeBirds(tr);
  const boltM=glowM('#ffc21a'),shieldM=glowM('#38c8ff');
  for(let x=90,k=0;x<LEN-60;x+=34,k++){const type=k%3==2?'shield':'boost',z=LANES[rand()*4|0];const g=new T.Group();
    if(type=='boost'){const s=new T.Shape();[[.1,.7],[-.4,-.05],[-.05,-.05],[-.15,-.7],[.4,.1],[.05,.1]].forEach((p,i)=>i?s.lineTo(...p):s.moveTo(...p));const m=add(g,new T.ExtrudeGeometry(s,{depth:.18,bevelEnabled:false}),boltM);m.rotation.y=1.5708}

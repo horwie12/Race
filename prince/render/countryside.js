@@ -12,18 +12,28 @@ let shared=null,lush=null;const kits={};
 function lushKit(id){
  const th=THEMES[id];
  if(!shared){
-  const leafCard=colors=>tex(cv(256,256,(g,w,h)=>{
-   for(let i=0;i<900;i++){const a=rnd(0,6.283),d=Math.pow(Math.random(),.6)*w*.46,x=w/2+Math.cos(a)*d,y=h/2+Math.sin(a)*d;
-    g.fillStyle=colors[Math.min(colors.length-1,Math.max(0,(1-y/h)*colors.length+rnd(-1,1)|0))];g.save();g.translate(x,y);g.rotate(rnd(0,3.14));g.beginPath();g.ellipse(0,0,rnd(5,10),rnd(2.5,4.5),0,0,6.284);g.fill();g.restore()}}),true);
-  const leafy=(map,glow=.16)=>soft(new T.MeshStandardMaterial({map,alphaTest:.45,side:T.DoubleSide,roughness:1,emissive:new T.Color(1,1,1),emissiveMap:map,emissiveIntensity:glow}));
+  const leafCard=colors=>tex(cv(512,512,(g,w,h)=>{
+   const leaf=(x,y,len,a,c,shade)=>{g.save();g.translate(x,y);g.rotate(a);g.fillStyle=c;g.beginPath();g.moveTo(-len,0);g.quadraticCurveTo(0,-len*.62,len,0);g.quadraticCurveTo(0,len*.62,-len,0);g.fill();
+     g.fillStyle='rgba(0,0,0,'+shade+')';g.fill();g.strokeStyle='rgba(225,235,170,.22)';g.lineWidth=1;g.beginPath();g.moveTo(-len,0);g.lineTo(len*.8,0);g.stroke();g.restore()};
+   // sprigs: a twig with leaves along it, shaded ones first so sunlit ones lie on top
+   for(let i=0;i<290;i++){const k=i/290,a=rnd(0,6.283),d=Math.sqrt(Math.random())*w*.42,x=w/2+Math.cos(a)*d,y=h/2+Math.sin(a)*d,dir=a+rnd(-.8,.8);
+    g.strokeStyle='#3b2c1c';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(dir)*26,y+Math.sin(dir)*26);g.stroke();
+    const tone=Math.min(colors.length-1,Math.max(0,(k*.75+(1-y/h)*.5)*colors.length+rnd(-1,.6)|0));
+    for(let j=0;j<6;j++){const t=j*5.5,s=j%2?1:-1;leaf(x+Math.cos(dir)*t-Math.sin(dir)*s*7,y+Math.sin(dir)*t+Math.cos(dir)*s*7,rnd(9,15),dir+s*rnd(.5,1.2),colors[tone],Math.max(0,.3-k*.35)*Math.random())}}}),true);
+  const leafy=(map,glow=.16)=>soft(new T.MeshStandardMaterial({map,alphaTest:.34,side:T.DoubleSide,roughness:1,emissive:new T.Color(1,1,1),emissiveMap:map,emissiveIntensity:glow}));
   const paint=(draw,rx=1,ry=1,o={})=>{const map=tex(cv(256,256,draw),true);map.repeat.set(rx,ry);return new T.MeshStandardMaterial({map,roughness:.95,...o})};
-  const stone=paint((g,w,h)=>{g.fillStyle='#8d857a';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=26)for(let x=(y/26%2)*-20;x<w;x+=rnd(30,52)){g.fillStyle=['#b9ae9c','#a89c8b','#c8bda9','#9b9184'][Math.random()*4|0];g.beginPath();g.ellipse(x+20,y+13,rnd(17,26),11,0,0,6.284);g.fill()}},2,1);
-  const tiles=paint((g,w,h)=>{g.fillStyle='#8c3020';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=18)for(let x=(y/18%2)*9;x<w;x+=18){g.fillStyle=['#b5462c','#a33b25','#c2573a','#97331f'][Math.random()*4|0];g.beginPath();g.arc(x+9,y+8,9,0,3.1416);g.fill();g.fillRect(x,y,18,9)}},1,1,{side:T.DoubleSide});
+  const stone=paint((g,w,h)=>{g.fillStyle='#6f685d';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=30)for(let x=(y/30%2)*-22;x<w;){const bw=rnd(30,58),c=['#b9ae9c','#a39781','#c6bba6','#948a7c','#ad9c84'][Math.random()*5|0];
+    g.fillStyle=c;g.beginPath();g.moveTo(x+rnd(3,7),y+3);g.lineTo(x+bw-rnd(3,8),y+rnd(2,5));g.lineTo(x+bw-2,y+rnd(20,27));g.lineTo(x+bw-rnd(5,10),y+28);g.lineTo(x+rnd(3,8),y+rnd(25,28));g.lineTo(x+2,y+rnd(8,14));g.fill();
+    g.fillStyle='rgba(255,250,235,.25)';g.fillRect(x+6,y+4,bw-14,3);g.fillStyle='rgba(30,25,18,.3)';g.fillRect(x+6,y+23,bw-12,4);x+=bw}
+    speckle(g,w,h,400,70,170,1,2)},2,1);
+  const tiles=paint((g,w,h)=>{g.fillStyle='#6d2417';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=20)for(let x=(y/20%2)*9;x<w;x+=18){g.fillStyle=['#a8452f','#93341f','#b0553a','#852c1b','#9c4a34'][Math.random()*5|0];g.beginPath();g.moveTo(x+1,y);g.lineTo(x+17,y);g.lineTo(x+17,y+15);g.quadraticCurveTo(x+9,y+24,x+1,y+15);g.fill();
+    g.fillStyle='rgba(20,5,0,.38)';g.fillRect(x+1,y,16,3);g.fillStyle='rgba(255,210,180,.16)';g.fillRect(x+4,y+4,3,11)}
+    for(let i=0;i<60;i++){g.fillStyle='rgba(70,80,40,.22)';g.beginPath();g.arc(rnd(0,w),rnd(0,h),rnd(2,7),0,6.284);g.fill()}},1,1,{side:T.DoubleSide});
   // every plain colour lives on one swatch sheet, so all of them draw together
   const sheet=cv(64,64,()=>{}),map=tex(sheet,true);map.magFilter=map.minFilter=T.NearestFilter;map.generateMipmaps=false;
   shared={leafCard,leafy,paint,stone,tiles,sheet,map,swatches:[],
    plain:new T.MeshStandardMaterial({map,roughness:.85,envMapIntensity:.35,side:T.DoubleSide}),
-   leaves:[leafy(leafCard(['#24501c','#356b22','#4c8a2c','#6fa838','#93c24a'])),leafy(leafCard(['#1f4a26','#2c6232','#3e7c3a','#589646','#7cb055'])),leafy(leafCard(['#4a661c','#668522','#86a42c','#a9bf3c','#c8d252']))],
+   leaves:[leafy(leafCard(['#1d3514','#2a4a1c','#3d6226','#55782f','#77923f']),.13),leafy(leafCard(['#182f1b','#244327','#335a31','#48713b','#668c4a']),.13),leafy(leafCard(['#34431a','#4a5a20','#65722a','#848a34','#a5a345']),.13)],
    shade:new T.MeshBasicMaterial({map:flare,color:0x000000,transparent:true,opacity:.42,depthWrite:false})};
   // one tuft, reused everywhere: two crossed cards lit from above
   shared.tuft=[0,1.5708].map(turn=>{const g=new T.PlaneGeometry(1,.55);g.translate(0,.27,0);g.rotateY(turn);const n=g.attributes.normal;for(let i=0;i<n.count;i++)n.setXYZ(i,0,1,0);return g});
@@ -54,19 +64,25 @@ const limb=(g,a,b,r,c)=>place(piece(g,new T.CylinderGeometry(r,r,1,6),c),a,b);
 // ---------- plants
 function plant(g,m,x,z,s,turn){for(const geo of lush.tuft)add(g,geo,m,V(x,-.02,z),[0,turn,0],[s,s*rnd(.8,1.25),s])}
 function crown(g,x,y,z,rx,ry,m,cards){
- for(let i=0;i<cards;i++){
-  // spread the cards evenly over a ball, facing outwards
-  const up=1-2*(i+.5)/cards,round=Math.sqrt(1-up*up),a=i*2.4+rnd(-.3,.3),dx=Math.cos(a)*round,dz=Math.sin(a)*round;
-  const geo=new T.PlaneGeometry(rx*1.35,rx*1.35);geo.rotateX(-up*.9);geo.rotateY(Math.atan2(dx,dz));geo.translate(dx*rx*.62,up*ry*.62,dz*rx*.62);
-  const p=geo.attributes.position,n=geo.attributes.normal;for(let k=0;k<p.count;k++){const px=p.getX(k),py=p.getY(k)+ry*.35,pz=p.getZ(k),l=Math.hypot(px,py,pz)||1;n.setXYZ(k,px/l,py/l,pz/l)}
-  add(g,geo,m,V(x,y,z))}}
+ // leaf cards gather in clumps, which leaves an uneven outline with sky showing through
+ const clumps=Math.max(3,Math.round(cards/3.2)),spin=rnd(0,6);
+ for(let c=0;c<clumps;c++){
+  const up=c?1-2*c/clumps*.95:1,round=Math.sqrt(Math.max(0,1-up*up)),a=c*2.4+spin,reach=c?rnd(.55,.85):.5,
+   cx=Math.cos(a)*round*rx*reach,cy=up*ry*reach,cz=Math.sin(a)*round*rx*reach,size=rx*rnd(.95,1.2);
+  for(let i=0;i<3;i++){
+   const b=a+i*2.1+rnd(-.4,.4),geo=new T.PlaneGeometry(size,size);geo.rotateZ(rnd(0,6.283));geo.rotateX(i===2?-1.25:rnd(-.45,.25));geo.rotateY(b);
+   geo.translate(cx+rnd(-.16,.16)*rx,cy+rnd(-.14,.14)*ry,cz+rnd(-.16,.16)*rx);
+   const p=geo.attributes.position,n=geo.attributes.normal;for(let k=0;k<p.count;k++){const px=p.getX(k),py=p.getY(k)+ry*.3,pz=p.getZ(k),l=Math.hypot(px,py,pz)||1;n.setXYZ(k,px/l,py/l,pz/l)}
+   add(g,geo,m,V(x,y,z))}}}
+const stick=(g,a,b,r0,r1)=>place(add(g,new T.CylinderGeometry(r1,r0,1,5,1,true),FLORA.bark),a,b);
 function roundTree(g,x,z,s,shadow){
- const m=lush.now[Math.random()*lush.now.length|0];
- add(g,new T.CylinderGeometry(.13*s,.24*s,2.6*s,6),FLORA.bark,V(x,1.3*s,z));
- for(const d of[-1,1])rod(g,V(x,2*s,z),V(x+d*.8*s,3.3*s,z+d*.3*s),.08*s,FLORA.bark,.04*s);
- crown(g,x,4.1*s,z,2.1*s,1.8*s,m,13);
+ const m=lush.now[Math.random()*lush.now.length|0],lean=rnd(-.18,.18)*s,top=V(x+lean,2.3*s,z+rnd(-.12,.12)*s);
+ stick(g,V(x,0,z),V(x,.35*s,z),.36*s,.2*s);stick(g,V(x,.33*s,z),top,.2*s,.13*s);
+ stick(g,top,V(x+lean*1.6,4.2*s,z),.12*s,.04*s);
+ for(let i=0,turn=rnd(0,6);i<4;i++){const a=turn+i*1.6,end=V(x+Math.cos(a)*1.25*s,(3.1+i%2*.8)*s,z+Math.sin(a)*1.25*s);stick(g,V(top.x,(1.75+i*.17)*s,top.z),end,.075*s,.025*s)}
+ crown(g,x+lean,3.85*s,z,2.15*s,1.85*s,m,rnd(23,28));
  if(shadow)add(g,new T.PlaneGeometry(5.6*s,4.4*s),lush.shade,V(x-.8,.052,z-Math.sign(z)*1.6*s),[-1.5708,0,0])}
-function poplar(g,x,z,s){add(g,new T.CylinderGeometry(.08*s,.16*s,2*s,5),FLORA.bark,V(x,s,z));for(let i=0;i<3;i++)crown(g,x,(2.4+i*1.5)*s,z,(1-i*.2)*s,1.3*s,lush.leaves[1],6)}
+function poplar(g,x,z,s){stick(g,V(x,0,z),V(x,2.2*s,z),.19*s,.1*s);stick(g,V(x,2.2*s,z),V(x,5.6*s,z),.1*s,.02*s);for(let i=0;i<4;i++)crown(g,x,(2.3+i*1.15)*s,z,(.95-i*.13)*s,1.15*s,lush.leaves[1],10)}
 // ---------- buildings and roadside things
 const pick=a=>a[Math.random()*a.length|0];
 const GLASS=()=>mat('#27405c',{metalness:.7,roughness:.1});
@@ -79,7 +95,12 @@ function cottage(g,bx,x,z,w,h,d,snowy){
  bx(x+w*.3,h+d*.38,z,.6,1.3,.6,lush.stone);
  for(const dx of[-w*.3,w*.3])for(const y of[h*.3,h*.72]){block(g,x+dx,y,front,.95,1.05,.07,'#e9e4d6');bx(x+dx,y,front-s*.02,.72,.84,.07,snowy?glowM('#ffd27a'):GLASS());
   for(const k of[-1,1])block(g,x+dx+k*.68,y,front-s*.01,.32,1.05,.08,'#2f6b58')}
- block(g,x,1,front-s*.01,1,2,.08,'#6b3f24')}
+ block(g,x,1,front-s*.01,1,2,.08,'#6b3f24');
+ // stone sills, a lintel and step at the door, fascia boards, gutters and chimney pots
+ for(const dx of[-w*.3,w*.3])for(const y of[h*.3,h*.72]){block(g,x+dx,y-.6,front-s*.07,1.15,.11,.2,'#d7d0c0');block(g,x+dx,y+.6,front-s*.03,1.1,.14,.1,'#d7d0c0');block(g,x+dx,y,front-s*.04,.05,.86,.03,'#e9e4d6');block(g,x+dx,y,front-s*.04,.74,.05,.03,'#e9e4d6')}
+ block(g,x,2.1,front-s*.05,1.35,.18,.14,'#d7d0c0');block(g,x,.08,front-s*.35,1.5,.16,.7,'#9d968a');block(g,x+.32,1,front-s*.07,.07,.07,.07,'#d9b25a');
+ for(const e of[-1,1]){block(g,x,h+.02,z+e*(d/2+.4),w+.66,.13,.1,'#4b3626');piece(g,new T.CylinderGeometry(.04,.04,h,6),'#3d4147',V(x+e*(w/2-.08),h/2,front))}
+ for(const k of[-.14,.14])piece(g,new T.CylinderGeometry(.09,.11,.34,8),'#a5522f',V(x+w*.3+k,h+d*.38+.82,z))}
 // flat-roofed mud-brick house
 function adobe(g,bx,x,z,w,h,d){
  const s=Math.sign(z),front=z-s*(d/2+.03),wall=pick(['#d9a874','#cf9a68','#e2b887']);
@@ -87,9 +108,13 @@ function adobe(g,bx,x,z,w,h,d){
  for(let dx=-w/2+.6;dx<w/2;dx+=1.2)limb(g,V(x+dx,h-.4,front),V(x+dx,h-.4,front-s*.5),.09,'#6b4a30');
  for(const dx of[-w*.3,w*.3]){block(g,x+dx,h*.5,front,1.1,1.1,.07,'#2f7f86');bx(x+dx,h*.5,front-s*.02,.8,.8,.07,GLASS())}
  block(g,x,1,front-s*.01,1,2,.08,'#2f6a74')}
-function cactus(g,x,z,s){const c='#3f7a44',h=3*s;
- piece(g,new T.CylinderGeometry(.26*s,.3*s,h,9),c,V(x,h/2,z));piece(g,new T.SphereGeometry(.26*s,9,4,0,6.283,0,1.5708),c,V(x,h,z));
- for(const[d,y]of[[-1,.45],[1,.62]]){const ax=z+d*.75*s,ay=h*y;limb(g,V(x,ay,z),V(x,ay,ax),.17*s,c);limb(g,V(x,ay,ax),V(x,ay+.9*s,ax),.17*s,c);piece(g,new T.SphereGeometry(.17*s,8,4),c,V(x,ay+.9*s,ax))}}
+function ribbed(r0,r1,h){const geo=new T.CylinderGeometry(r1,r0,h,20,4,true),p=geo.attributes.position;
+ for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),k=1+.13*Math.cos(a*10);p.setXYZ(i,p.getX(i)*k,p.getY(i),p.getZ(i)*k)}geo.computeVertexNormals();return geo}
+function cactus(g,x,z,s){const c='#4c7444',h=3*s*rnd(.85,1.2);
+ const dome=(r,px,py,pz)=>piece(g,new T.SphereGeometry(r,14,5,0,6.283,0,1.5708),c,V(px,py,pz));
+ piece(g,ribbed(.29*s,.25*s,h),c,V(x,h/2,z));dome(.25*s,x,h,z);
+ for(const[d,y]of[[-1,.45],[1,.62]]){if(Math.random()<.2)continue;const ax=z+d*.75*s,ay=h*y,up=rnd(.7,1.15)*s;limb(g,V(x,ay,z),V(x,ay,ax),.16*s,c);dome(.17*s,x,ay,ax);
+  piece(g,ribbed(.17*s,.15*s,up),c,V(x,ay+up/2,ax));dome(.15*s,x,ay+up,ax);if(Math.random()<.5)piece(g,new T.SphereGeometry(.07*s,6,4),'#f2e7b0',V(x,ay+up+.14*s,ax))}}
 function person(g,x,z,cheer,winter){
  const shirt=pick(['#d23b32','#2f6fd0','#f2b21d','#2e9a5c','#e9e6de','#8a3fb0']),pants=pick(['#2b3646','#4a5d78','#6b5a45']),skin=pick(['#e0a878','#a8704a','#6e4630','#f0c29a']);
  for(const d of[-.11,.11])piece(g,new T.CylinderGeometry(.08,.07,.82,6),pants,V(x,.41,z+d));
@@ -106,13 +131,28 @@ function foodVan(g,x,z){const s=Math.sign(z),near=z-s*1.02;
 function bale(g,x,z,turn){piece(g,new T.CylinderGeometry(.55,.55,1,14),'#d8b04a',V(x,.55,z),[1.5708,0,turn])}
 function chevron(g,x,z){const s=Math.sign(z),board=lush.chevM||(lush.chevM=new T.MeshBasicMaterial({side:T.DoubleSide,map:tex(cv(256,128,(c,w,h)=>{c.fillStyle='#d5261f';c.fillRect(0,0,w,h);c.fillStyle='#fff';for(let i=0;i<3;i++){const x=34+i*72;c.beginPath();c.moveTo(x+44,14);c.lineTo(x,64);c.lineTo(x+44,114);c.lineTo(x+68,114);c.lineTo(x+26,64);c.lineTo(x+68,14);c.fill()}}),true)}));
  add(g,new T.CylinderGeometry(.05,.05,1.2,6),mat('#777d88'),V(x,.6,z));add(g,new T.PlaneGeometry(1.5,.75),board,V(x,1.45,z),[0,-1.5708+s*.25,0])}
+// a knobbly stone: a ball pushed in and out, the same amount wherever corners meet
+function rockG(r){const geo=new T.IcosahedronGeometry(r,1),p=geo.attributes.position,a=rnd(0,9);
+ for(let i=0;i<p.count;i++){const x=p.getX(i)/r,y=p.getY(i)/r,z=p.getZ(i)/r,k=1+Math.sin(x*3.1+a)*.2+Math.sin(y*4.7-a+z*2)*.17+Math.sin(z*7.3+x*5+a)*.1;p.setXYZ(i,x*r*k*1.15,y*r*k*.8,z*r*k)}
+ geo.computeVertexNormals();return geo}
+// a flat-topped desert hill with a skirt of fallen rock and upright gullies
+function mesaG(r,h){const geo=new T.CylinderGeometry(r,r*1.25,h,22,12),p=geo.attributes.position,a=rnd(0,9);
+ for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),up=y/h+.5,ang=Math.atan2(z,x),
+   k=1+Math.sin(ang*4+a)*.16+Math.sin(ang*11-a)*.08+Math.sin(ang*19+a)*.04*(1-up)+(up<.36?(.36-up)*1.6:0)+(Math.round(up*12)%3===0?.05:0);
+  p.setXYZ(i,x*k,y+(up>.99?Math.sin(ang*6+a)*.25:0),z*k)}
+ geo.computeVertexNormals();return geo}
+let mesaMat=null;
+const mesaM=()=>mesaMat||(mesaMat=new T.MeshStandardMaterial({roughness:1,map:tex(cv(256,256,(g,w,h)=>{g.fillStyle='#b0623a';g.fillRect(0,0,w,h);
+ for(let y=0;y<h;){const t=rnd(4,22);g.fillStyle=['#c4774a','#9d4f2e','#b96a3f','#d29060','#8e4428','#c98a5a'][Math.random()*6|0];g.fillRect(0,y,w,t);y+=t}
+ for(let i=0;i<170;i++){g.fillStyle='rgba(60,25,12,'+rnd(.12,.35)+')';g.fillRect(rnd(0,w),rnd(0,h),rnd(1,3),rnd(12,60))}speckle(g,w,h,1800,60,190,1,2);
+ g.fillStyle='rgba(176,98,58,.55)';g.fillRect(0,0,w,h)}),true)}));
 // ---------- one stretch of road, six variations
 function countryside(g,v,bx,billboard,lamp,tr){
  const th=THEMES[tr.id],K=lushKit(tr.id),both=f=>{for(const s of[-1,1])f(s)},{snowy,dry,walled}=th,green=!snowy&&!dry;
  K.now=[K.leaves[v%3],K.leaves[(v+1)%3]];
  // where a rock face fills the left side, everything set back moves to the right
  const open=z=>walled&&z<-10?-z:z,side=walled?1:v%2?1:-1;
- const boulder=(x,z,r,c)=>add(g,new T.DodecahedronGeometry(r,0),mat(c,{flatShading:true,roughness:1}),V(x,r*.5,z),[rnd(0,3),rnd(0,3),0]);
+ const boulder=(x,z,r,c)=>add(g,rockG(r),mat(c,{flatShading:true,roughness:1}),V(x,r*.35,z),[0,rnd(0,6),0]);
  both(s=>{const cliffSide=walled&&s<0;
   if(snowy)for(let x=0;x<SEG;x+=3)piece(g,new T.SphereGeometry(1,10,8),'#f4f9fd',V(x,0,s*9),null,[2,rnd(.35,.8),1]);
   else add(g,new T.PlaneGeometry(SEG,2,24,1),K.gravel,V(SEG/2,.012,s*8.45),[-1.5708,0,0]);
@@ -125,7 +165,7 @@ function countryside(g,v,bx,billboard,lamp,tr){
   // trees behind the verge
   if(snowy)for(let i=0;i<10;i++)pineTree(g,rnd(0,SEG),s*rnd(11,30),rnd(.8,1.7),true);
   else if(dry){for(let i=0;i<2;i++)cactus(g,rnd(0,SEG),s*rnd(11,24),rnd(.7,1.3));for(let i=0;i<6;i++)boulder(rnd(0,SEG),s*rnd(9.6,20),rnd(.3,1),'#a8663c');
-   const h=rnd(5,13);add(g,new T.CylinderGeometry(rnd(2,5),rnd(6,8),h,7),mat('#b45f36',{flatShading:true,roughness:1}),V(rnd(6,40),h/2,s*rnd(34,42)))}
+   const h=rnd(6,14);add(g,mesaG(rnd(2.6,5),h),mesaM(),V(rnd(6,40),h/2-.3,s*rnd(34,44)))}
   else{const count=v===0?6:v===5?9:3;for(let i=0;i<count;i++)roundTree(g,(i+rnd(.2,.8))*SEG/count,s*rnd(v===0?11:13.5,v===0?12.5:22),rnd(.85,1.35),v===0||v===5);
    for(let i=0;i<4;i++)roundTree(g,rnd(0,SEG),s*rnd(28,40),rnd(1,1.8));
    if(walled)for(let i=0;i<6;i++)pineTree(g,rnd(0,SEG),rnd(14,30),rnd(.9,1.7))}
@@ -152,23 +192,9 @@ function lushGround(tr){
   blotch(g,w,h,16,40,.25,20,50);blotch(g,w,h,12,230,.16,16,44)});
  const map=tex(color,true);map.repeat.set(5,9);return map}
 function lushRoad(tr,wet){
- const W=1024,H=512,y=z=>(z+7.5)/15*H;
- const cracks=Array.from({length:9},()=>{let x=rnd(0,W),at=rnd(40,H-40);const p=[[x,at]];for(let k=0;k<12;k++){x+=rnd(8,34);at+=rnd(-9,9);p.push([x,at])}return p});
- const stroke=(g,c,width)=>{g.strokeStyle=c;g.lineWidth=width;for(const p of cracks){g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke()}};
- const color=cv(W,H,(g,w,h)=>{g.fillStyle=wet?'#34373f':'#484b52';g.fillRect(0,0,w,h);
-  for(let i=0;i<30000;i++){const v=['#53575f','#3f4248','#4f535b','#62666d','#44474e'][Math.random()*5|0];g.fillStyle=v;g.globalAlpha=wet?.55:1;g.fillRect(rnd(0,w),rnd(0,h),2,2)}
-  g.globalAlpha=1;
-  blotch(g,w,h,16,20,.16,18,60);blotch(g,w,h,10,170,.07,20,60);
-  for(const z of[-5.25,-1.75,1.75,5.25])for(const d of[-.7,.7]){g.fillStyle='rgba(15,16,20,.16)';g.fillRect(0,y(z+d)-7,w,14)}
-  stroke(g,'rgba(18,19,22,.85)',2.2);
-  const line=(z,c,dash,t=7)=>{g.fillStyle=c;if(dash)for(let x=0;x<w;x+=256)g.fillRect(x,y(z)-t/2,140,t);else g.fillRect(0,y(z)-t/2,w,t)};
-  line(-7.05,'#cfd2cc',0,9);line(7.05,'#cfd2cc',0,9);line(-.17,'#c79a26');line(.17,'#c79a26');line(-3.5,'#c6c9c4',1);line(3.5,'#c6c9c4',1);
-  for(let i=0;i<2500;i++){g.fillStyle='rgba(60,63,70,.6)';g.fillRect(rnd(0,w),rnd(0,h),2,2)}
-  if(tr.snow){g.fillStyle='rgba(240,248,255,.4)';for(let i=0;i<900;i++)g.fillRect(rnd(0,w),rnd(0,h),rnd(4,34),2)}});
- const height=cv(W,H,(g,w,h)=>{g.fillStyle=grey(128);g.fillRect(0,0,w,h);speckle(g,w,h,22000,70,190,1,3);stroke(g,grey(30),3)});
- const rough=cv(64,64,(g,w,h)=>{g.fillStyle=grey(225);g.fillRect(0,0,w,h);speckle(g,w,h,300,190,255,1,3)});
- const map=tex(color,true),normal=normalFrom(height,2.2),roughness=tex(rough);for(const t of[map,normal,roughness])t.repeat.set(2,1);
- return{map,normal,roughness}}
+ const W=1024,H=512,a=asphalt(W,H,tr,wet,{base:wet?'#33363d':'#55565a',dash:256,dashOn:128,edge:[-7.05,7.05],white:'#c9cbc4',yellow:'#c29a34',px:W/24});
+ for(const t of[a.map,a.normal,a.roughness])t.repeat.set(2,1);
+ return a}
 // rounded green hills fading blue into the distance
 function rollingHills(g){
  for(let i=0;i<34;i++){const back=i%2,x=rnd(230,250)+back*70,z=-300+i*18+rnd(-12,12),r=rnd(34,70),h=back?rnd(30,60):rnd(10,26);
@@ -178,4 +204,9 @@ function rollingHills(g){
    p.setXYZ(k,px,py*ridge,pz);
    c[k*3]=(base.r||0)*l;c[k*3+1]=(base.g||0)*l;c[k*3+2]=(base.b||0)*l}
   geo.setAttribute('color',new T.BufferAttribute(c,3));
-  add(g,geo,new T.MeshBasicMaterial({vertexColors:true,fog:false}),V(x,-3,z),null,[r*.7,h,r])}}
+  add(g,geo,new T.MeshBasicMaterial({vertexColors:true,fog:false}),V(x,-3,z),null,[r*.7,h,r]);
+  // woods scattered over the side facing the road, in the haze like the hill
+  const dark=[0,1,2].map(n=>new T.MeshBasicMaterial({fog:false,color:col((back?['#5a7690','#668299','#708ca0']:['#2f5127','#3c6030','#48702f'])[n])}));
+  const tree=new T.ConeGeometry(1,2.6,5,1,true);
+  for(let k=0,n=back?26:55;k<n;k++){const a=rnd(1.7,4.6),up=rnd(.05,.8),out=Math.sqrt(1-up*up),px=Math.cos(a)*out,pz=Math.sin(a)*out,ridge=1+(Math.sin(px*6+pz*4+seed)*.13+Math.sin(px*13-pz*11+seed*2)*.07)*(.3+up),t=rnd(1,2.2);
+   add(g,tree.clone(),dark[k%3],V(x+px*r*.7,-3+up*ridge*h+t*.7,z+pz*r),null,[t,t,t])}}}
