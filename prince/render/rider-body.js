@@ -57,7 +57,7 @@ function makeRider(d,o={}){
  // ---- rider
  const k=d.bulk||1,baggy=has('baggy')||has('agbada')?1.25:1;
  const metalSuit=has('metal');
- const summer=!suit&&!metalSuit&&!!TRACKS[trk].lush;
+ const summer=!d.outfit&&!suit&&!metalSuit&&!!TRACKS[trk].lush;
  const top=suit?cloth(suit.top):metalSuit?metal(d.top,.38):cloth(summer?d.c:d.top),pant=suit?cloth(suit.pant):metalSuit?metal(d.pant,.45):cloth(summer?'#3d5a80':d.pant),skin=mat(d.skin,{roughness:.55,envMapIntensity:.4}),glove=has('tape')?cloth('#eee8dc'):mat('#1b1715',{roughness:.55}),boot=mat(suit?suit.boot:has('metal')?'#32353c':summer?'#e8e6e0':'#1f1a18',{roughness:.5,metalness:has('metal')?.8:.1});
  const hip=V(S.x+.02,S.y+.1);
  let sh=stand?V(hip.x+.02,hip.y+.55):null,best=9;for(let a=-.1;!stand&&a<1.25;a+=.03){const p=V(hip.x+Math.sin(a)*.55,hip.y+Math.cos(a)*.55),e=Math.abs(p.distanceTo(H)-.6)+Math.abs(a-.45)*.04;if(e<best){best=e;sh=p}}
@@ -90,6 +90,7 @@ function makeRider(d,o={}){
  // the team name across the back
  if(!metalSuit&&!has('cape')&&!has('agbada')){const patch=add(man,new T.PlaneGeometry(.21,.066),backPrint(),along(.66).add(V(-.162*k*baggy,0,0)),[0,-1.5708,0]);patch.castShadow=false}
  // a chain or beads at the neck
+ if(d.pearls&&!suit){const pearl=mat('#f2eee6',{roughness:.2,metalness:.15}),c=new T.CatmullRomCurve3([along(.99).add(V(.02,0,.06)),chest(.88,.045,.018),chest(.82,0,.022),chest(.88,-.045,.018),along(.99).add(V(.02,0,-.06))]),n=far?12:30;for(let j=0;j<=n;j++)ball(man,c.getPoint(j/n),j===n/2?.011:.0075,pearl)}
  if([0,1,3,8,12,14].includes(D.indexOf(d))){const bead=D.indexOf(d)===14?mat('#d5542f',{roughness:.3}):D.indexOf(d)===3||D.indexOf(d)===8?metal('#e0b04a',.2):metal('#d7dbe2',.18);
   const c=new T.CatmullRomCurve3([along(.99).add(V(.02,0,.062)),chest(.86,.055,.012),chest(.7,0,.014),chest(.86,-.055,.012),along(.99).add(V(.02,0,-.062))]),n=far?14:56;
   for(let j=0;j<=n;j++){const q=c.getPoint(j/n),link=add(man,torusG(D.indexOf(d)===14?.006:.0065,D.indexOf(d)===14?.0042:.0019,6,12),bead,q);link.quaternion.setFromUnitVectors(V(0,0,1),j%2?V(1,0,0):V(0,0,1))}
@@ -113,7 +114,7 @@ function makeRider(d,o={}){
   else if(s<0)add(fist,torusG(.033*k,.0055,8,24),d.gold?metal('#e0b04a',.2):mat('#14151a',{roughness:.4}),stand?V(0,.052,0):V(-.052,.012,0),stand?[1.5708,0,0]:[0,1.5708,0]);
   arms.push({s,sp,hand,elbow,upper,joint,fore,fist});
   if(has('shoulders')){const m=metal(d.gold?'#d9a63c':has('metal')?'#6d7480':'#7a1420',.35);for(let i=0;i<3;i++)ball(man,sp.clone().add(V(0,.05-i*.055,s*(.03+i*.025))),.098-i*.011,m,[1.1,.38,1])}
-  const loose=summer||metalSuit?1:1.14,L={s,z,thigh:muscle(man,hip,sh,.094*k*baggy,.064*k*baggy*loose,pant,metalSuit?0:1),shin:muscle(man,hip,sh,.064*k*loose,.043*k*(summer?1:1.3),summer?skin:pant,summer||metalSuit?0:1),knee:ball(man,hip,(has('pads')?.082:summer?.056:.062)*k*(has('pads')?1:loose),has('pads')?black:summer?skin:pant),boot:makeShoe(man,boot,metalSuit?'#8a92a0':suit?suit.trim:d.c),cuff:ball(man,hip,.05,trimC,[1,1.25,1])};
+  const loose=summer||metalSuit?1:1.14,L={s,z,thigh:muscle(man,hip,sh,.094*k*baggy,.064*k*baggy*loose,pant,metalSuit?0:1),shin:muscle(man,hip,sh,.064*k*loose,.043*k*(summer?1:1.3),summer?skin:pant,summer||metalSuit?0:1),knee:ball(man,hip,(has('pads')?.082:summer?.056:.062)*k*(has('pads')?1:loose),has('pads')?black:summer?skin:pant),boot:makeShoe(man,!suit&&d.boot?mat(d.boot,{roughness:.6}):boot,metalSuit?'#8a92a0':suit?suit.trim:d.c),cuff:ball(man,hip,.05,trimC,[1,1.25,1])};
   if(summer&&F.hairy&&!far)bodyHair(L.shin,.064*k,.043*k,'#1c120c',320);legs.push(L);
  }
  // strike: {side, kick, k} with k from 0 to 1
@@ -143,7 +144,7 @@ function makeRider(d,o={}){
   for(const t of[1.18,1.92])add(hd,torusG(R*Math.sin(t)+.002,.005,8,40,2.1),trim,V(0,.012+R*Math.cos(t)),[1.5708,0,-1.05]);
   add(hd,torusG(R+.001,.008,8,48,2.2),trim,c,[0,0,.45]);
   for(const s of[-1,1])ball(hd,V(.052,.012,s*.155),.022,trim,[1,1,.45])}
- const style={undercut:'swept',braids:'braids',knot:'knot',roll:'roll',hood:'short',tophat:'bob',fila:'short',space:'bob'}[h]||(h==='bare'?(d.hs==='fullface'?'quiff':'sleek'):null);
+ const style=(h===d.hs&&d.hairStyle)||{undercut:'swept',braids:'braids',knot:'knot',roll:'roll',hood:'short',tophat:'bob',fila:'short',space:'bob'}[h]||(h==='bare'?(d.hs==='fullface'?'quiff':'sleek'):null);
  if(style)buildHair(hd,d,shape,style);
  if(h=="hood"||has('hoodup')){add(hd,sphereG(.178,40,24,.85,4.6,0,2.5),mat(h=="hood"?d.top:d.cape,{side:T.DoubleSide,roughness:.9,bumpMap:weave,bumpScale:.03}),V(-.02,.015),[0,3.1416,0]);}
  if(has('fur')){const fur=strandBag();for(let i=0;i<(far?220:900);i++){const a=rnd(0,6.283),c=V(.075+rnd(-.022,.022),.01+Math.sin(a)*.17,Math.cos(a)*.148),out=V(rnd(.2,1),Math.sin(a),Math.cos(a)).normalize();fur.add([c,c.clone().addScaledVector(out,.028).add(V(rnd(-.01,.01),rnd(-.012,.008),rnd(-.01,.01)))],far?.004:.0018,out)}fur.mesh(hd,mat('#d9cdb8',{roughness:.9,side:T.DoubleSide}))}

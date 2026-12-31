@@ -13,9 +13,11 @@ function panel(){const d=D[sel],b=D[myBike];
  for(const[id,on]of[['riders',sel],['bikes',myBike],['tracks',trk],['diff',level]])[...$(id).children].forEach((c,i)=>c.setAttribute('aria-pressed',i==on));
  STEPS.forEach((id,i)=>$(id).hidden=i!=page);
  $('back').hidden=page==0;$('forward').hidden=page==4;$('forward').textContent=NEXT[page];
- $('prev').hidden=$('nextOne').hidden=page!=1&&page!=2;shopPanel()}
-function choose(){remember();panel();menuScene()}
-function goStep(n){sure='';closeUp=false;if(n>2){if(!owns('rider',sel))n=1;else if(!owns('bike',myBike))n=2}page=Math.max(0,Math.min(STEPS.length-1,n));panel();menuScene();$('steps').scrollTop=0}
+ $('prev').hidden=$('nextOne').hidden=page!=1&&page!=2;shopPanel();portrait()}
+// a rider with a picture of their own shows it while being chosen; the shop keeps the model, so helmets and clothes can be seen
+function portrait(){const img=$('portrait'),art=view()===1&&!shopTab&&D[sel].art;img.hidden=!art;if(art&&img.getAttribute('src')!==art)img.src=art;img.classList.toggle('near',closeUp);if(preview)preview.root.visible=!art}
+function choose(){remember();panel();menuScene();portrait()}
+function goStep(n){sure='';closeUp=false;if(n>2){if(!owns('rider',sel))n=1;else if(!owns('bike',myBike))n=2}page=Math.max(0,Math.min(STEPS.length-1,n));panel();menuScene();portrait();$('steps').scrollTop=0}
 // one rider or bike along, round and round
 function cycle(by){if(shopTab)return;sure='';if(page==1)sel=(sel+by+D.length)%D.length;else if(page==2)myBike=(myBike+by+D.length)%D.length;else return;choose()}
 D.forEach((d,i)=>btn('riders',d.name.replace(/'/g,''),()=>{sel=i;choose()},d.c));
@@ -32,5 +34,5 @@ $('prev').onclick=()=>cycle(-1);$('nextOne').onclick=()=>cycle(1);
  $('stage').addEventListener('pointerdown',e=>{from=along(e)});
  $('stage').addEventListener('pointerup',e=>{if(!from)return;const to=along(e),dx=to[0]-from[0],dy=to[1]-from[1];from=null;if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy))cycle(dx<0?1:-1);
   // a tap on the standing rider looks closer
-  else if(Math.abs(dx)<10&&Math.abs(dy)<10&&view()===1)closeUp=!closeUp});
+  else if(Math.abs(dx)<10&&Math.abs(dy)<10&&view()===1){closeUp=!closeUp;portrait()}});
  $('stage').addEventListener('pointercancel',()=>{from=null})}

@@ -1,7 +1,7 @@
 // Faces and hair: sculpted head, painted skin, eyes, lips, ears, strands of hair and beard
 // one entry for each rider, in the order of the rider list
 const FACES=[
- {eye:'#6a4cd0',jaw:.86,nose:.85,lip:'#a84a6e',lashes:1,liner:'#3a1850',ears:'hoops',tattoo:1,freckles:40,brow:.7},
+ {eye:'#4a2a16',jaw:.84,nose:.8,lip:'#c56a6e',lashes:1,liner:'#3a2016',ears:'studs',freckles:0,brow:.75},
  {eye:'#3a2413',jaw:1.14,nose:1.15,lip:'#6e3a30',beard:'full',beardC:'#241a14',age:1,brow:1.3,ears:'ring',tattoo:1,hairy:1},
  {eye:'#2c1a0c',jaw:.9,nose:.95,lip:'#7a2f3c',lashes:1,liner:'#c8952f',ears:'hoops',brow:.85},
  {eye:'#21140c',jaw:1.04,nose:.95,lip:'#a5685a',beard:'goatee',scar:1,brow:1.15,ears:'none',tattoo:1,hairy:1},
